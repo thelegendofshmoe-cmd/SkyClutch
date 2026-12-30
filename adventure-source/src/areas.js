@@ -3,8 +3,9 @@ const AREAS = {};
 const area = d => AREAS[d.id] = d;
 const built = {}; let builtOrder = [];
 function placeOf(id) { // builds a place the first time; keeps the last three so phones don't run out of memory
-  if (built[id]) return built[id]; const p = new Place(AREAS[id]); AREAS[id].paint(p); p.build(); built[id] = p; builtOrder.push(id); while (builtOrder.length > 3) { const o = builtOrder.shift(); if (o === id) { builtOrder.push(o); continue; } built[o].free_(); delete built[o]; } return p;
+  if (built[id]) return built[id]; AREAS[id].prep?.(S?.flags || {}); const p = new Place(AREAS[id]); AREAS[id].paint(p); p.build(); built[id] = p; builtOrder.push(id); while (builtOrder.length > 3) { const o = builtOrder.shift(); if (o === id) { builtOrder.push(o); continue; } built[o].free_(); delete built[o]; } return p;
 }
+const rebuild = id => { if (built[id]) { built[id].free_(); delete built[id]; builtOrder = builtOrder.filter(o => o !== id); } }; // after the story changes how a place looks
 const GREENS = ['tuft1', 'tuft1', 'tuft2', 'tuft1', 'tuft2', 'fern2', 'white', 'yellow', 'blue', 'red'];
 area({
   id: 'wickhollow', name: 'Wickhollow', w: 46, h: 40, seed: 11, mood: 'gold', roll: .35,

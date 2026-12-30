@@ -4,7 +4,7 @@ from multiprocessing import Pool
 import beast
 def mods():
     r = {}
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beasts*.py'))): m = importlib.import_module(os.path.basename(f)[:-3]); r.update({k: (v, m.SIZE.get(k, [1, 1.25, 1.5])) for k, v in m.BEASTS.items()})
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beasts*.py'))): m = importlib.import_module(os.path.basename(f)[:-3]); r.update({k: (v, getattr(m, 'SIZE', {}).get(k, [1, 1.25, 1.5])) for k, v in m.BEASTS.items()})
     return r
 def pair(q):  # a merged creature: the heavier one gives the body
     a, b, out = q; M = mods(); (A, sa), (B, sb) = M[a], M[b]

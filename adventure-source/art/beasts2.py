@@ -68,19 +68,19 @@ def wispkit_f(b, f, q):  # tails made of smoke, each with a small cold flame
     for i in range(f * 2): g = i / max(1, f * 2) * 6.28 + .6; p = V(np.cos(g) * (11 + f * 3), q['back'] + 1 + np.sin(i * 2 + b.t * 2) * 3, np.sin(g) * 9) + q['o']; b.ball(p, 1.3, 'wisp')
 # ---------- Fizzlet, storm dragon ----------
 def fizzlet_b(b, f):
-    b.mat(body='#5b5580', belly='#f1e6cf', patt='#3b3560', claw='#ffe58a'); q = quadruped(b, f, long=[.88, 1.05, 1.14][f], fat=[.92, .9, .94][f], neck=[(5, 4), (8, 5.4), (11, 6.4)][f], head=[1.14, .92, .8][f], leglen=[.2, 2, 3.2][f], legr=[2.3, 2.4, 2.6][f], snout=(3.3, 2.7, 4.9), tail=[(14, 5.4, 0), (18, 6, 0), (22, 6.6, 0)][f], paint=stripes('patt', 1.05, .24)); b.eyes(q['h'], q['H'] * .64, q['H'] * .3, q['H'] * .7, '#7ff0ff', glowing=f > 0); return q
+    b.mat(body='#56708c', belly='#f1ecd8', patt='#33485f', claw='#ffe58a'); q = quadruped(b, f, long=[.88, 1.05, 1.14][f], fat=[.92, .9, .94][f], neck=[(5, 4), (8, 5.4), (11, 6.4)][f], head=[1.14, .92, .8][f], leglen=[.2, 2, 3.2][f], legr=[2.3, 2.4, 2.6][f], snout=(3.3, 2.7, 4.9), tail=[(14, 5.4, 0), (18, 6, 0), (22, 6.6, 0)][f], paint=stripes('patt', 1.05, .24)); b.eyes(q['h'], q['H'] * .64, q['H'] * .3, q['H'] * .7, '#7ff0ff', glowing=f > 0); return q
 def zig(b, a, d, n, s, r0, m='bolt'):
     p = V(*a); d = V(*d); u = np.cross(d, V(0, 0, 1)); u = u / (np.linalg.norm(u) + 1e-6); L = [p]
     for i in range(n): p = p + d * s + u * s * (.6 if i % 2 else -.6); L.append(p)
     for i in range(len(L) - 1): b.limb([L[i], L[i + 1]], [r0 * (1 - i / n * .7), r0 * (1 - (i + 1) / n * .7)], m)
     return L[-1]
 def fizzlet_f(b, f, q):  # forked horns, wings like torn sky, a tail that is still falling
-    b.mat(skin='#7d6aa8', bone='#ffd545').glow('bolt', '#ffc82a', '#fffbe0'); h, H, o = q['h'], q['H'], q['o']
+    b.mat(skin='#8fb0c8', bone='#ffd545').glow('bolt', '#ffc82a', '#fffbe0'); h, H, o = q['h'], q['H'], q['o']
     for x in (-1, 1): e = zig(b, h + V(x * H * .5, H * .7, -1), V(x * .5, .8, -.35), 2 + f, [3, 3.6, 4.4][f], [1.3, 1.6, 1.9][f]); f and zig(b, h + V(x * H * .7, H * .9 + 2, -2), V(x * .9, .35, -.2), 2, 2.4 + f * .4, 1.1)
     zig(b, q['tip'], V(b.tail * .1, .55, -.8), 3 + f, [2.4, 3, 3.8][f], [1.5, 1.9, 2.3][f]); n = 5 + f * 2
     for i in range(n): t = i / (n - 1); p = V(0, q['back'] - .8 - abs(t - .4) * 1.6, 5 - t * 12) * V(1, 1, q['L']) + o; b.limb([p, p + V((i % 2 - .5) * 1.6, 2.4 + f * 1.2, -1.4)], [1.1 + f * .2, .25], 'bolt')
     if f: 
-        for x in (-1, 1): b.wing(4, q['back'] - 1, 3, [0, 13, 23][f], 'skin', 'bone', .3, x, 3 + (f > 1), notch=.55, tip='bolt')
+        for x in (-1, 1): b.wing(4, q['back'] - 1, 3, [0, 13, 23][f], 'skin', 'bone', .3, x, 3 + (f > 1), notch=.8, tip='bolt')
 # ---------- Gourdling, grove boar ----------
 def gourdling_b(b, f):
     b.mat(body='#7a5236', belly='#d8b488', patt='#5a3a28', hoof='#3a2a28', tusk='#f8ecd0', nose='#c8866a'); q = quadruped(b, f, long=[.8, .92, 1.02][f], fat=[1.12, 1.2, 1.3][f], neck=[(1, 4), (1.6, 5), (2.4, 6)][f], head=[1.12, 1.02, .98][f], leglen=[-2, -.8, .4][f], legr=[2.2, 2.6, 3][f], snout=(3.3, 3.1, 5), foot='hoof', claw=None, tail=(5, 2.4, 0), paint=stripes('patt', .9, .2)); h, H = q['h'], q['H']; b.eyes(h, H * .62, H * .35, H * .66, '#e8a23a'); s = q['snout']; b.ball(s + V(0, 0, 3.6 * H / 6.2), V(2.9, 2.6, 1) * H / 6.2, 'nose')
@@ -145,5 +145,5 @@ def hushowl_f(b, f, q):  # brow plumes and wings with the wind drawn on them
         for k in range(1 + f):
             for i in range(22): g = i / 22 * 2.6 + k * 2.1 + b.t * .4; R0 = (9 + f * 4) * 1.0; b.ball(c + V(np.cos(g) * R0, -3 + k * 5 + i * .16, np.sin(g) * R0 * .7), .35 + .5 * i / 22, 'air')
 clamp01 = lambda v: max(0, min(1, v))
-BEASTS = {'stiltern': Kind(stiltern_b, stiltern_f, '#8fb8b8', '#5f8f96', 4), 'bogcap': Kind(bogcap_b, bogcap_f, '#6f7a4a', '#8f3a7a', 6), 'frillkin': Kind(frillkin_b, frillkin_f, '#e8a0a8', '#c86a86', 6), 'wispkit': Kind(wispkit_b, wispkit_f, '#4a4a6e', '#2b2a48', 6), 'fizzlet': Kind(fizzlet_b, fizzlet_f, '#5b5580', '#ffc82a', 7), 'gourdling': Kind(gourdling_b, gourdling_f, '#7a5236', '#d9741f', 7), 'tinnip': Kind(tinnip_b, tinnip_f, '#5f7285', '#aebcc6', 4), 'waxel': Kind(waxel_b, waxel_f, '#d9a878', '#c8563a', 1), 'hushowl': Kind(hushowl_b, hushowl_f, '#8a6a4e', '#3f8f9c', 4)}
+BEASTS = {'stiltern': Kind(stiltern_b, stiltern_f, '#8fb8b8', '#5f8f96', 4), 'bogcap': Kind(bogcap_b, bogcap_f, '#6f7a4a', '#8f3a7a', 6), 'frillkin': Kind(frillkin_b, frillkin_f, '#e8a0a8', '#c86a86', 6), 'wispkit': Kind(wispkit_b, wispkit_f, '#4a4a6e', '#2b2a48', 6), 'fizzlet': Kind(fizzlet_b, fizzlet_f, '#56708c', '#ffc82a', 7), 'gourdling': Kind(gourdling_b, gourdling_f, '#7a5236', '#d9741f', 7), 'tinnip': Kind(tinnip_b, tinnip_f, '#5f7285', '#aebcc6', 4), 'waxel': Kind(waxel_b, waxel_f, '#d9a878', '#c8563a', 1), 'hushowl': Kind(hushowl_b, hushowl_f, '#8a6a4e', '#3f8f9c', 4)}
 SIZE = {'stiltern': [1.0, 1.16, 1.3], 'bogcap': [1.1, 1.3, 1.5], 'frillkin': [1.1, 1.25, 1.42], 'wispkit': [1.12, 1.35, 1.55], 'fizzlet': [1.04, 1.24, 1.45], 'gourdling': [1.15, 1.4, 1.65], 'tinnip': [1.1, 1.3, 1.46], 'waxel': [1.1, 1.3, 1.45], 'hushowl': [1.05, 1.16, 1.24]}

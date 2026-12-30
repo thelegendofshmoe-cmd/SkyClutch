@@ -3,11 +3,17 @@ const Cam = { x: 0, y: 0, z: 0, pitch: .64, dist: 17, fov: .5, shake: 0 };
 const MOODS = { // sun direction is where the light comes from
   mere: { l: [-.62, .6, .5], sun: [.50, .52, .70], sky: [.19, .27, .44], gnd: [.10, .13, .20], fog: [.13, .21, .33], lamp: 1.35, warm: [1.08, 1.0, .88], cool: [.88, .95, 1.14], bloom: 1.15 },
   mire: { l: [-.55, .66, .45], sun: [.40, .50, .50], sky: [.17, .27, .33], gnd: [.09, .13, .15], fog: [.17, .28, .31], lamp: 1.3, warm: [1.08, 1.0, .86], cool: [.88, .99, 1.08], bloom: 1.1 },
+  winter: { l: [-.6, .56, .5], sun: [.92, .92, 1.02], sky: [.40, .48, .66], gnd: [.34, .38, .50], fog: [.52, .62, .80], lamp: .8, warm: [1.06, 1, .93], cool: [.9, .96, 1.12], bloom: .8 },
+  hearth: { l: [-.7, .5, .5], sun: [.62, .50, .60], sky: [.28, .32, .52], gnd: [.24, .22, .34], fog: [.24, .24, .40], lamp: 1.2, warm: [1.1, 1, .86], cool: [.9, .93, 1.14], bloom: 1.05 },
   autumn: { l: [-.72, .5, .48], sun: [1.45, .88, .48], sky: [.32, .30, .42], gnd: [.27, .17, .14], fog: [.76, .46, .28], lamp: .85, warm: [1.09, .99, .84], cool: [.96, .92, 1.05], bloom: .9 },
   ember: { l: [-.76, .44, .46], sun: [1.15, .52, .34], sky: [.27, .22, .38], gnd: [.20, .11, .13], fog: [.46, .22, .22], lamp: 1.1, warm: [1.1, .96, .84], cool: [.96, .90, 1.08], bloom: 1 },
-  aurora: { l: [.42, .72, .52], sun: [.34, .48, .74], sky: [.17, .28, .42], gnd: [.14, .18, .30], fog: [.10, .16, .30], lamp: 1.3, warm: [1.07, 1.0, .9], cool: [.86, .97, 1.16], bloom: 1.2 },
-  deep: { l: [.2, .9, .4], sun: [.16, .16, .30], sky: [.14, .16, .30], gnd: [.10, .08, .18], fog: [.05, .04, .12], lamp: 1.5, warm: [1.05, .98, .95], cool: [.86, .96, 1.18], bloom: 1.3 },
-  crown: { l: [-.6, .5, .62], sun: [1.3, .92, .86], sky: [.42, .38, .56], gnd: [.36, .28, .38], fog: [.82, .62, .66], lamp: .8, warm: [1.06, .98, .94], cool: [.97, .94, 1.08], bloom: 1 },
+  aurora: { l: [.42, .72, .52], sun: [.17, .24, .42], sky: [.08, .14, .27], gnd: [.06, .08, .16], fog: [.035, .06, .15], lamp: 1.25, warm: [1.07, 1.0, .9], cool: [.86, .97, 1.16], bloom: 1.2 },
+  deep: { l: [.2, .9, .4], sun: [.13, .13, .26], sky: [.14, .18, .32], gnd: [.12, .10, .21], fog: [.05, .04, .12], lamp: 1.5, warm: [1.05, .98, .95], cool: [.86, .96, 1.18], bloom: 1.3 },
+  crown: { l: [-.68, .46, .52], sun: [1.12, .66, .52], sky: [.33, .32, .52], gnd: [.28, .21, .30], fog: [.74, .50, .52], lamp: .8, warm: [1.06, .98, .94], cool: [.97, .94, 1.08], bloom: 1 },
+  morn: { l: [-.62, .55, .5], sun: [1.42, 1.08, .78], sky: [.44, .46, .60], gnd: [.30, .25, .28], fog: [.86, .72, .64], lamp: .35, warm: [1.05, 1.01, .94], cool: [.95, .96, 1.06], bloom: .75 },
+  skymorn: { l: [-.62, .52, .5], sun: [1.02, .76, .52], sky: [.36, .37, .52], gnd: [.26, .22, .28], fog: [.84, .68, .60], lamp: .5, warm: [1.06, 1.01, .92], cool: [.95, .95, 1.07], bloom: .8 },
+  snowday: { l: [-.6, .62, .5], sun: [1.05, .98, .92], sky: [.40, .48, .64], gnd: [.32, .35, .46], fog: [.62, .72, .86], lamp: .35, warm: [1.05, 1.01, .95], cool: [.93, .97, 1.08], bloom: .6 },
+  crownlow: { l: [-.72, .42, .5], sun: [.66, .27, .27], sky: [.21, .19, .38], gnd: [.17, .12, .22], fog: [.34, .19, .34], lamp: 1.05, warm: [1.08, .97, .9], cool: [.94, .92, 1.12], bloom: 1.05 },
   day: { l: [-.55, .74, .42], sun: [1.38, 1.26, 1.0], sky: [.42, .50, .60], gnd: [.26, .24, .22], fog: [.55, .68, .72], lamp: .25, warm: [1.04, 1.01, .95], cool: [.94, .97, 1.06], bloom: .55 },
   gold: { l: [-.66, .58, .46], sun: [1.42, .98, .60], sky: [.33, .34, .47], gnd: [.25, .19, .20], fog: [.72, .52, .38], lamp: .75, warm: [1.07, 1.0, .88], cool: [.95, .93, 1.07], bloom: .8 },
   dusk: { l: [-.7, .5, .5], sun: [.72, .42, .42], sky: [.25, .26, .46], gnd: [.16, .13, .22], fog: [.20, .16, .30], lamp: 1.15, warm: [1.08, .98, .88], cool: [.92, .92, 1.12], bloom: 1 },
@@ -42,7 +48,7 @@ function flushFx() { gl.depthMask(false); gl.enable(gl.BLEND); for (const [l, pr
 const sBuf = new ArrayBuffer(6 * STRIDE), sF = new Float32Array(sBuf), sB = new Int8Array(sBuf), sU = new Uint8Array(sBuf);
 function drawSprites(pr, list, shadow) {
   for (const s of list) {
-    if (shadow && s.noShadow) continue; const T = sheetTex(s.sheet), [W, H] = R.texSize[s.sheet], k = (s.k || 1) * PX, w = s.cw * k / 2, h = s.ch * k * STRETCH * (s.sy ?? 1), ft = (s.foot ?? 5) * k * STRETCH, e = .02, u0 = (s.col * s.cw + e) / W, u1 = ((s.col + 1) * s.cw - e) / W, v0 = (s.row * s.ch + e) / H, v1 = ((s.row + 1) * s.ch - e) / H, a = s.flip ? u1 : u0, b = s.flip ? u0 : u1, wx = w * (s.sx ?? 1), ln = s.lean || 0;
+    if (shadow && s.noShadow) continue; const T = sheetTex(s.sheet), [W, H] = R.texSize[s.sheet], rc = s.rect, k = (s.k || 1) * PX, w = (rc ? rc[2] : s.cw) * k / 2, h = (rc ? rc[3] : s.ch) * k * STRETCH * (s.sy ?? 1), ft = (s.foot ?? 5) * k * STRETCH, e = .02, u0 = ((rc ? rc[0] : s.col * s.cw) + e) / W, u1 = ((rc ? rc[0] + rc[2] : (s.col + 1) * s.cw) - e) / W, v0 = ((rc ? rc[1] : s.row * s.ch) + e) / H, v1 = ((rc ? rc[1] + rc[3] : (s.row + 1) * s.ch) - e) / H, a = s.flip ? u1 : u0, b = s.flip ? u0 : u1, wx = w * (s.sx ?? 1), ln = s.lean || 0;
     const y0 = s.y - ft, P = [[-wx, y0, a, v1], [wx, y0, b, v1], [wx, y0 + h, b, v0], [-wx, y0, a, v1], [wx, y0 + h, b, v0], [-wx, y0 + h, a, v0]]; P.forEach((p, i) => { const o = i * 8, q = i * 32; sF[o] = s.x + p[0] + (p[1] > y0 ? ln : 0); sF[o + 1] = p[1]; sF[o + 2] = s.z; sB[q + 12] = 0; sB[q + 13] = 90; sB[q + 14] = 90; sF[o + 4] = p[2]; sF[o + 5] = p[3]; const c = s.c || [1, 1, 1]; sU[q + 24] = clamp(c[0] * 128, 0, 255); sU[q + 25] = clamp(c[1] * 128, 0, 255); sU[q + 26] = clamp(c[2] * 128, 0, 255); sU[q + 27] = (s.em || 0) * 255; sF[o + 7] = 0; });
     gl.bindBuffer(gl.ARRAY_BUFFER, R.dyn); gl.bufferData(gl.ARRAY_BUFFER, sBuf, gl.DYNAMIC_DRAW); attribs(); set(pr, { uTex: T, uFoot: [s.x, s.y + .5, s.z + .25, 1], uTint: s.tint || [0, 0, 0, 0] }); gl.drawArrays(gl.TRIANGLES, 0, 6);
   }

@@ -10,6 +10,8 @@ code = '\n'.join((src / f).read_text() for f in json.loads((src / 'order.json').
 (here / 'index.html').write_text((src / 'page.html').read_text().replace('/*FONTS*/', css).replace('/*GAME*/', code).replace('<!--WEB-->', ''))
 art = {p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((here / 'sheets').glob('*.png'))}
 (here / 'art.js').write_text('// The pictures in sheets/, packed by build.py\nconst FLORA_ = ' + (here / 'sheets' / 'flora.json').read_text() + ';\nconst ART = {\n' + ',\n'.join(f'{json.dumps(k)}:"{v}"' for k, v in art.items()) + '\n};\n')
-both = {p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((here / 'sheets' / 'merged').glob('*.png'))}
+import re
+kind = dict(re.findall(r"^sp\('(\w+)', \[.*?\], '(\w+)'", (src / 'data.js').read_text(), re.M)); ids = sorted(kind); need = [f'm_{a}_{b}' for i, a in enumerate(ids) for b in ids[i + 1:] if kind[a] != kind[b]]; miss = [n for n in need if not (here / 'sheets' / 'merged' / (n + '.png')).exists()]; assert not miss, ('merged pictures not drawn yet', miss)
+both = {p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((here / 'sheets' / 'merged').glob('*.png')) if p.stem in set(need)}
 (here / 'art2.js').write_text('// Merged creatures, packed by build.py. The game starts without waiting for this file\nwindow.ART2 = {\n' + ',\n'.join(f'{json.dumps(k)}:"{v}"' for k, v in both.items()) + '\n};\n')
 (here / 'files.json').write_text(json.dumps(['index.html', 'art.js', 'art2.js'])); print('index.html', (here / 'index.html').stat().st_size // 1024, 'KB, art.js', (here / 'art.js').stat().st_size // 1024, 'KB,', len(art), 'pictures, art2.js', (here / 'art2.js').stat().st_size // 1024, 'KB,', len(both), 'merged')

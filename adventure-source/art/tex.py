@@ -125,8 +125,8 @@ TILES = {
  'mud': lambda: dirt(['#33303a', '#413b42', '#51474a', '#625552', '#75645c', '#8a7668'], 23),
  'autumn': lambda: grass(['#5a3a28', '#7a4c2a', '#9c652e', '#bd8234', '#d7a144', '#efc665'], 31, flecks=(('#d8532f', 90), ('#b8392c', 50), ('#f6dd8a', 40))),
  'field': lambda: furrow(['#4a3226', '#60412d', '#785236', '#906642', '#a87c50', '#c29a68'], 33),
- 'snow': lambda: snow(['#8fa6cc', '#a9bedd', '#c3d5ea', '#d9e6f3', '#ebf3fa', '#fbfdff'], 41),
- 'ice': lambda: ice(['#3f74a6', '#5590bd', '#74aed0', '#98cade', '#bfe2ec', '#ecfaff'], 43),
+ 'snow': lambda: snow(['#7f96bc', '#97accd', '#adc0da', '#bfcfe3', '#cddae9', '#dbe5f0'], 41),
+ 'ice': lambda: ice(['#4a80b0', '#568ebb', '#629bc6', '#70a9d0', '#8fc0dc', '#e4f6ff'], 43),
  'slate': lambda: stones(26, ['#3a4260', '#4a5474', '#5c6888', '#717e9c', '#8b98b2', '#aab6ca'], '#262b44', 45, sy=1.1),
  'crag': lambda: stones(14, ['#2f3654', '#3f4868', '#52607e', '#6b7a96', '#8c9bb4', '#c4d2e2'], '#1f233c', 47, sx=.8, sy=1.25, gap=1.7, warp=4, bevel=1.5, chips=100),
  'cave': lambda: stones(12, ['#2a2140', '#362b50', '#443862', '#554874', '#6a5c88', '#8878a0'], '#1a1430', 51, ['#1f4a5a', '#2a6a74', '#3a8f8c', '#66c0a8'], sx=.85, sy=1.2, gap=1.6, warp=4, bevel=1.3, chips=90),
@@ -152,7 +152,7 @@ def snow(cols, seed):
     for _ in range(120): x, y = r.integers(N, size=2); put(a, y, x, hx('#ffffff')); put(a, y + 1, x, hx(cols[1]), .5)
     return a
 def ice(cols, seed):
-    v = fbm(16, seed) * .13 + .42; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
+    v = fbm(7, seed) * .09 + .40; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
     for _ in range(9):
         x, y = r.random(2) * N; q = r.random() * 6.3
         for t in range(r.integers(20, 60)): put(a, int(y), int(x), hx(cols[5]), .8); put(a, int(y) + 1, int(x), hx(cols[0]), .35); x += np.cos(q); y += np.sin(q); q += r.normal() * .14

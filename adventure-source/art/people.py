@@ -23,6 +23,10 @@ PEOPLE = {
  'miller': P(skin='#c98a62', hair='#4a3228', coat='#c9a86a', trim='#7a4a2e', pants='#6a4a38', boot='#3f2f28', scarf='#8f3f2f', style='bald', beard='#4a3228', apron='#efe2c4', wide=1.12),
  'astrid': P(skin='#c89070', hair='#dfe6ee', coat='#34406e', trim='#cfe4f2', pants='#3a3a5a', boot='#4a4258', scarf='#d86a5a', style='fur', robe=1, eye='#4a7ab0', cape='#28325a', hoodc='#e8eef4'),
  'nils': P(skin='#efc4a4', hair='#d8b87a', coat='#7a4a5a', trim='#f2ece4', pants='#3f4a6a', boot='#5a4a48', scarf='#5a90b0', style='fur', small=.8, hoodc='#c9b8a8'),
+ 'greta': P(skin='#e8b08a', hair='#b04a30', coat='#8a4a3a', trim='#ffe2b0', pants='#4a3a44', boot='#3a2c34', scarf='#4a8a8a', style='bun', apron='#f0e4d0', robe=1, wide=1.16),
+ 'aldo': P(skin='#c08a6a', hair='#e8e4e0', coat='#3f6068', trim='#d8c8a0', pants='#4a4a54', boot='#33303a', scarf='#c06a4a', style='fur', beard='#e8e2da', hoodc='#a08a72', wide=1.06),
+ 'emmet': P(skin='#d8a078', hair='#8a4030', coat='#4a6f80', trim='#f0e2c8', pants='#4a4038', boot='#3a2f30', scarf='#d8743a', style='fur', hoodc='#c0a07a'),
+ 'hettie': P(skin='#7a4a34', hair='#2a1c20', coat='#c8743a', trim='#ffe8b8', pants='#5a3a34', boot='#3a2828', scarf='#f0c060', style='bun', apron='#f6ead0', robe=1, wide=1.08),
  'ranger': P(skin='#8f5a3f', hair='#241a2a', coat='#4b6b3a', trim='#d8c27a', pants='#5a4636', boot='#3a2b28', scarf='#a03f3a', style='hood', cape='#3d5a35', hoodc='#4b6b3a'),
 }
 def person(o, a):

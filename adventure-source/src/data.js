@@ -32,6 +32,21 @@ sp('gourdling', ['Gourdling', 'Vinetusk', 'Harvestboar'], 'grove', 'ram', [86, 1
 sp('tinnip', ['Tinnip', 'Plateback', 'Ironplough'], 'iron', 'ram', [72, 15, 19, 7], 0, 'Farmers leave the gate open for it. It does the whole field by morning.', { rank: 4, pre: 'Iron', suf: 'plough', way: 'calm' });
 sp('waxel', ['Waxel', 'Tallowcoil', 'Candelarch'], 'ember', 'whirl', [76, 16, 15, 4], 0, 'Every candle on its shell is lit for somebody. It won’t say who.', { rank: 1, pre: 'Tallow', suf: 'coil', way: 'calm' });
 sp('hushowl', ['Hushowl', 'Galewing', 'Strigale'], 'gale', 'wing', [68, 15, 12, 16], 0, 'Asks who. Already knows.', { rank: 4, pre: 'Hush', suf: 'owl', way: 'shy' });
+sp('craglet', ['Craglet', 'Ledgehorn', 'Summitram'], 'stone', 'ram', [82, 15, 17, 9], 0, 'It has never once looked for the stairs.', { rank: 6, pre: 'Summit', suf: 'ram', way: 'bold' });
+sp('hisslet', ['Hisslet', 'Mirehood', 'Venomarch'], 'venom', 'bite', [68, 17, 13, 14], 1, 'Hums lullabies. Do not fall asleep.', { rank: 5, pre: 'Venom', suf: 'hood', way: 'shy' });
+sp('rimelet', ['Rimelet', 'Glacihorn', 'Avalanth'], 'frost', 'stomp', [84, 15, 17, 6], 1, 'Snow falls near it, even indoors.', { rank: 8, pre: 'Glaci', suf: 'lanth', way: 'calm' });
+sp('snowlet', ['Snowlet', 'Rimefang', 'Winterhowl'], 'frost', 'bite', [70, 17, 13, 16], 0, 'Howls at the moon and is always pleased when the moon says nothing rude.', { rank: 6, pre: 'Winter', suf: 'howl', way: 'bold' });
+sp('quillet', ['Quillet', 'Pinback', 'Thousandspire'], 'iron', 'whirl', [76, 15, 18, 8], 0, 'Would love a hug. Has thought about how.', { rank: 5, pre: 'Pin', suf: 'spire', way: 'calm' });
+sp('duskmote', ['Duskmote', 'Halflight', 'Everstar'], 'star', 'claw', [80, 18, 16, 15], 2, 'Hatched from the last light of an old evening.', { rank: 7, pre: 'Star', suf: 'mantle', way: 'shy' });
+sp('glimjel', ['Glimjel', 'Lumidrift', 'Starmedusa'], 'star', 'whirl', [74, 16, 15, 13], 1, 'Swims through the air because nobody told it that was water’s job.', { fly: 1, rank: 2, pre: 'Lumi', suf: 'medusa', way: 'calm' });
+sp('cluckle', ['Cluckle', 'Blazecomb', 'Sunspur'], 'ember', 'claw', [68, 17, 12, 15], 0, 'Believes it wakes the sun. The sun has never denied it.', { rank: 4, pre: 'Sun', suf: 'comb', way: 'bold' });
+sp('strawling', ['Strawling', 'Crowkeep', 'Harrowking'], 'shade', 'pounce', [74, 16, 14, 11], 0, 'Was put in a field to frighten crows. Made friends with them instead.', { rank: 1, pre: 'Crow', suf: 'king', way: 'calm' });
+sp('grubble', ['Grubble', 'Geodig', 'Hollowgem'], 'stone', 'claw', [82, 15, 17, 6], 0, 'Digs all night, and never says what it’s looking for.', { rank: 5, pre: 'Geo', suf: 'gem', way: 'shy' });
+sp('dinglet', ['Dinglet', 'Knellwing', 'Carillarch'], 'iron', 'dive', [68, 16, 15, 15], 0, 'Finds its way in the dark by ringing. The dark rings back.', { fly: 1, rank: 2, pre: 'Knell', suf: 'chime', way: 'calm' });
+sp('puddlet', ['Puddlet', 'Tarnback', 'Lagoonarch'], 'tide', 'stomp', [90, 13, 18, 5], 0, 'Walks very level, so as not to upset the fish.', { rank: 6, pre: 'Tarn', suf: 'lagoon', way: 'calm' });
+sp('sprigget', ['Sprigget', 'Petalyx', 'Orchidarch'], 'grove', 'claw', [66, 18, 12, 16], 0, 'It’s a flower. It’s a flower. It’s a flower. It’s not a flower.', { rank: 3, pre: 'Petal', suf: 'orchid', way: 'bold' });
+sp('nimbud', ['Nimbud', 'Cirrusk', 'Cloudmere'], 'gale', 'ram', [88, 15, 14, 9], 0, 'Slept in a cloud once, and the cloud came home with it.', { fly: 1, rank: 4, pre: 'Cirro', suf: 'mere', way: 'calm' });
+sp('barbet', ['Barblet', 'Tailwick', 'Lampscourge'], 'venom', 'tail', [70, 17, 15, 11], 0, 'Holds its lamp high, so that everybody can see where not to stand.', { rank: 3, pre: 'Lamp', suf: 'scourge', way: 'bold' });
 const FAMILIES = Object.keys(SP).length;
 // ---------- Merged creatures: two families in one body. The id is both names in order, joined with a plus ----------
 const FUSED = {}, fuseId = (a, b) => [a, b].sort().join('+');
