@@ -17,20 +17,40 @@ const HIT = { ram: 'Horn charge', dive: 'Sky dive', tail: 'Tail sweep', coil: 'C
 // ---------- Creatures. base: health, attack, defence, speed. New ones go at the end; an id never changes ----------
 const SP = {};
 const sp = (id, names, el, hit, base, rare, about, o = {}) => SP[id] = { id, names, els: [].concat(el), hit, base, rare, about, ...o };
-sp('coalkin', ['Coalkin', 'Forgefang', 'Anvilarch'], 'ember', 'ram', [72, 15, 15, 9], 1, 'Eats charcoal and naps in cold hearths.');
-sp('brinelet', ['Brinelet', 'Reefrunner', 'Maelstrake'], 'tide', 'tail', [76, 14, 14, 11], 1, 'Collects shells and will not say why.');
-sp('mosskit', ['Mosskit', 'Bramblehorn', 'Eldergrove'], 'grove', 'stomp', [82, 13, 17, 7], 1, 'Stands so still that birds nest on it.');
-sp('cairnip', ['Cairnip', 'Lanterncrab', 'Shrineclaw'], 'stone', 'pinch', [78, 14, 18, 6], 0, 'Moves into old stone lanterns and keeps them lit.');
-sp('gloamoth', ['Gloamoth', 'Velvane', 'Nocturnarch'], 'shade', 'wing', [62, 16, 11, 15], 0, 'The eyes on its wings are painted. It is shy about them.', { fly: 1 });
-sp('flickhare', ['Flickhare', 'Boltear', 'Tempesthare'], 'storm', 'kick', [62, 16, 11, 18], 0, 'Its ears point at tomorrow’s weather.');
-const CAP = 40, EVO = [8, 18], FORM = [1, 1.22, 1.5, 1.7]; const need = lv => Math.round(14 + lv * 9 + lv * lv * 1.15); const formAt = lv => lv >= EVO[1] ? 2 : lv >= EVO[0] ? 1 : 0;
-const nameOf = d => { const s = SP[d.sp]; return d.nick || s.names[Math.min(d.st, s.names.length - 1)]; };
-function stats(d) { const b = SP[d.sp].base, m = FORM[d.st] * (1 + .1 * (d.lv - 1)); return { hp: Math.round(b[0] * m), atk: Math.round(b[1] * m), def: Math.round(b[2] * m), spd: Math.round(b[3] * (1 + .06 * (d.lv - 1)) * FORM[d.st]) }; }
-const movesOf = (id, st) => { const s = SP[id], m = [s.hit]; for (const e of s.els) m.push(e + '1'); if (st > 0) for (const e of s.els) m.push(e + '2'); return m; };
+sp('coalkin', ['Coalkin', 'Forgefang', 'Anvilarch'], 'ember', 'ram', [72, 15, 15, 9], 1, 'Eats charcoal and naps in cold hearths.', { rank: 7, pre: 'Cinder', suf: 'anvil' });
+sp('brinelet', ['Brinelet', 'Reefrunner', 'Maelstrake'], 'tide', 'tail', [76, 14, 14, 11], 1, 'Collects shells and will not say why.', { rank: 7, pre: 'Mael', suf: 'strake' });
+sp('mosskit', ['Mosskit', 'Bramblehorn', 'Eldergrove'], 'grove', 'stomp', [82, 13, 17, 7], 1, 'Stands so still that birds nest on it.', { rank: 8, pre: 'Elder', suf: 'grove' });
+sp('cairnip', ['Cairnip', 'Lanterncrab', 'Shrineclaw'], 'stone', 'pinch', [78, 14, 18, 6], 0, 'Moves into old stone lanterns and keeps them lit.', { rank: 3, pre: 'Shrine', suf: 'claw' });
+sp('gloamoth', ['Gloamoth', 'Velvane', 'Nocturnarch'], 'shade', 'wing', [62, 16, 11, 15], 0, 'The eyes on its wings are painted. It is shy about them.', { fly: 1, rank: 2, pre: 'Noct', suf: 'moth' });
+sp('flickhare', ['Flickhare', 'Boltear', 'Tempesthare'], 'storm', 'kick', [62, 16, 11, 18], 0, 'Its ears point at tomorrow’s weather.', { rank: 5, pre: 'Tempest', suf: 'hare' });
+sp('stiltern', ['Stiltern', 'Streamwade', 'Galeheron'], 'gale', 'dive', [66, 15, 12, 17], 0, 'Sleeps on one leg. It has forgotten which.', { rank: 4, pre: 'Zephyr', suf: 'heron', way: 'shy' });
+sp('bogcap', ['Bogcap', 'Capcroak', 'Mycotoad'], 'venom', 'stomp', [84, 14, 15, 6], 0, 'The mushrooms do the thinking. The toad does the singing.', { rank: 6, pre: 'Myco', suf: 'croak', way: 'calm' });
+sp('frillkin', ['Frillkin', 'Coralotl', 'Abysslotl'], 'tide', 'tail', [80, 13, 14, 12], 0, 'Smiles at everyone. It is not being polite, that is its face.', { rank: 6, pre: 'Coral', suf: 'lotl', way: 'bold' });
+sp('wispkit', ['Wispkit', 'Foxfire', 'Hollowvane'], 'shade', 'pounce', [66, 17, 12, 16], 1, 'Leads lost people home the long way, for the company.', { rank: 6, pre: 'Wisp', suf: 'fox', way: 'shy' });
+sp('fizzlet', ['Fizzlet', 'Thundrel', 'Tempestrix'], 'storm', 'bite', [68, 17, 12, 16], 1, 'Hums before rain. Do not pet it with wet hands.', { rank: 7, pre: 'Thunder', suf: 'drake', way: 'bold' });
+sp('gourdling', ['Gourdling', 'Vinetusk', 'Harvestboar'], 'grove', 'ram', [86, 15, 16, 8], 0, 'Plants itself in a field every spring and is always surprised.', { rank: 7, pre: 'Harvest', suf: 'tusk', way: 'bold' });
+sp('tinnip', ['Tinnip', 'Plateback', 'Ironplough'], 'iron', 'ram', [72, 15, 19, 7], 0, 'Farmers leave the gate open for it. It does the whole field by morning.', { rank: 4, pre: 'Iron', suf: 'plough', way: 'calm' });
+sp('waxel', ['Waxel', 'Tallowcoil', 'Candelarch'], 'ember', 'whirl', [76, 16, 15, 4], 0, 'Every candle on its shell is lit for somebody. It won’t say who.', { rank: 1, pre: 'Tallow', suf: 'coil', way: 'calm' });
+sp('hushowl', ['Hushowl', 'Galewing', 'Strigale'], 'gale', 'wing', [68, 15, 12, 16], 0, 'Asks who. Already knows.', { rank: 4, pre: 'Hush', suf: 'owl', way: 'shy' });
+const FAMILIES = Object.keys(SP).length;
+// ---------- Merged creatures: two families in one body. The id is both names in order, joined with a plus ----------
+const FUSED = {}, fuseId = (a, b) => [a, b].sort().join('+');
+function spOf(id) { // any id, plain or merged
+  if (Object.hasOwn(SP, id)) return SP[id]; if (Object.hasOwn(FUSED, id)) return FUSED[id]; const p = String(id).split('+'); if (p.length !== 2 || p[0] >= p[1] || !Object.hasOwn(SP, p[0]) || !Object.hasOwn(SP, p[1])) return null; const A = SP[p[0]], B = SP[p[1]]; if (!A.rank || !B.rank || A.els[0] === B.els[0]) return null; const body = B.rank > A.rank ? B : A, other = body === A ? B : A, n = other.pre + body.suf;
+  return FUSED[id] = { id, names: [n, n, n, n], els: [body.els[0], other.els[0]], hit: body.hit, base: A.base.map((v, i) => Math.round((v + B.base[i]) / 2 + Math.abs(v - B.base[i]) * .2)), rare: 2, about: `${body.names[2]} and ${other.names[2]}, sharing one flame.`, fly: body.fly, way: 'calm', fused: [body.id, other.id] };
+}
+const canMerge = (a, b) => a && b && a !== b && a.st === 2 && b.st === 2 && !!spOf(fuseId(a.sp, b.sp));
+const CAP = 40, EVO = [8, 16], FORM = [1, 1.22, 1.5, 1.7]; const need = lv => Math.round(14 + lv * 9 + lv * lv * 1.15); const formAt = lv => lv >= EVO[1] ? 2 : lv >= EVO[0] ? 1 : 0;
+const nameOf = d => { const s = spOf(d.sp); return d.nick || s.names[Math.min(d.st, s.names.length - 1)]; };
+function stats(d) { const b = spOf(d.sp).base, m = FORM[d.st] * (1 + .1 * (d.lv - 1)); return { hp: Math.round(b[0] * m), atk: Math.round(b[1] * m), def: Math.round(b[2] * m), spd: Math.round(b[3] * (1 + .06 * (d.lv - 1)) * FORM[d.st]) }; }
+const movesOf = (id, st) => { const s = spOf(id), m = [s.hit]; for (const e of s.els) m.push(e + '1'); if (st > 0) for (const e of s.els) m.push(e + '2'); return m; };
 function moveInfo(id) { if (HIT[id]) return { id, name: HIT[id], kind: 'body', pow: 1, cost: -1 }; const e = id.slice(0, -1), n = id.slice(-1), E = EL[e]; if (!E) return null; return n === '1' ? { id, name: E.b1, kind: 'breath', el: e, pow: 1.55, cost: 2 } : { id, name: E.b2, kind: 'big', el: e, pow: 2.3, cost: 4, fx: E.fx, note: E.note }; }
 function newCreature(hid, n, id, lv, st = formAt(lv)) { return { uid: hid + '-' + n, sp: id, st, lv, xp: 0, hp: 1, moves: movesOf(id, st), from: hid }; } // hp is the share of health left, 0..1
 function cleanCreature(x) { // anything in, a sound creature or null out. Everything loaded or received goes through here
-  if (!x || typeof x !== 'object' || !Object.hasOwn(SP, x.sp) || typeof x.uid !== 'string' || !/^[\w-]{1,40}$/.test(x.uid)) return null; const lv = Math.round(+x.lv); if (!(lv >= 1 && lv <= CAP)) return null; const top = SP[x.sp].names.length - 1, st = clamp(Math.round(+x.st) || 0, 0, top), known = movesOf(x.sp, st);
-  const o = { uid: x.uid, sp: x.sp, st, lv, xp: clamp(Math.round(+x.xp) || 0, 0, need(lv)), hp: Number.isFinite(+x.hp) ? clamp(+x.hp) : 1, moves: known, from: typeof x.from === 'string' && /^\w{1,20}$/.test(x.from) ? x.from : '' }; if (typeof x.nick === 'string' && /^[A-Za-zÀ-ÿ]{1,12}$/.test(x.nick)) o.nick = x.nick; return o;
+  if (!x || typeof x !== 'object' || typeof x.sp !== 'string' || !spOf(x.sp) || typeof x.uid !== 'string' || !/^[\w-]{1,40}$/.test(x.uid)) return null; const lv = Math.round(+x.lv); if (!(lv >= 1 && lv <= CAP)) return null; const both = !!spOf(x.sp).fused, st = both ? 3 : clamp(Math.round(+x.st) || 0, 0, 2), known = movesOf(x.sp, st);
+  const o = { uid: x.uid, sp: x.sp, st, lv, xp: clamp(Math.round(+x.xp) || 0, 0, need(lv)), hp: Number.isFinite(+x.hp) ? clamp(+x.hp) : 1, moves: known, from: typeof x.from === 'string' && /^\w{1,20}$/.test(x.from) ? x.from : '' }; if (typeof x.nick === 'string' && /^[A-Za-zÀ-ÿ]{1,12}$/.test(x.nick)) o.nick = x.nick;
+  if (both) { if (!Array.isArray(x.parts) || x.parts.length !== 2) return null; const p = x.parts.map(cleanCreature); if (!p[0] || !p[1] || p[0].uid === p[1].uid || !canMerge(...p) || fuseId(p[0].sp, p[1].sp) !== x.sp) return null; o.parts = p; o.lv0 = clamp(Math.round(+x.lv0) || lv, 1, lv); } return o;
 }
-const xpFor = u => Math.round((14 + u.lv * 9) * [1, 1.25, 1.6, 2][u.st]);
+function mergeOf(uid, a, b) { const id = fuseId(a.sp, b.sp), lv = Math.max(a.lv, b.lv); return { uid, sp: id, st: 3, lv, xp: 0, hp: 1, moves: movesOf(id, 3), from: a.from, parts: [a, b], lv0: lv }; } // the two stay whole inside
+function partOf(c) { const up = c.lv - c.lv0; return c.parts.map(p => ({ ...p, lv: Math.min(CAP, p.lv + up), hp: 1 })); } // what one learned, both learned
+const xpFor = u => Math.round((16 + u.lv * 10.5) * [1, 1.3, 1.75, 2.3][u.st]);

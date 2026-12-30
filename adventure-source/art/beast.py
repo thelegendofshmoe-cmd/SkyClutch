@@ -9,19 +9,22 @@ POSES = [dict(t=0), dict(t=1), dict(w=.25, t=0), dict(w=.75, t=1), dict(back=1, 
 class B:
     """A figure being built, at one size, with one pose."""
     def __init__(s, form, a, size=1.0):
-        s.f = Fig(); s.m = {}; s.form = form; s.a = a; s.k = size; s.w = a.get('w'); s.t = a.get('t', 0); s.mouth = a.get('mouth', 0); s.hurt = a.get('hurt', 0)
+        s.f = Fig(); s.m = {}; s.ns = ''; s.form = form; s.a = a; s.k = size; s.w = a.get('w'); s.t = a.get('t', 0); s.mouth = a.get('mouth', 0); s.hurt = a.get('hurt', 0)
         s.sw = np.sin(s.w * 2 * np.pi) if s.w is not None else 0; g = 1 - .8 * (s.t if s.w is None else 0)
         s.off = V(0, (1.2 if s.w is not None else 0) - .6 * s.t * (s.w is None), 0) + a.get('back', 0) * V(0, -1.2, -3.4) + a.get('lunge', 0) * V(0, 1.4, 5) + s.hurt * V(0, -1.4, -2.4) + a.get('cast', 0) * V(0, 1, 0)
         s.head = a.get('back', 0) * V(0, 1.6, -2) + a.get('lunge', 0) * V(0, -2.2, 3) + a.get('cast', 0) * V(0, 2.4, -.4) + s.hurt * V(0, -2, -1) + V(0, -.5 * s.t, 0) * (s.w is None)
         s.flap = a.get('flap', [.1, -.35][int(s.t)] if s.w is None else (.7 if s.w < .5 else -.6)) + a.get('back', 0) * .7 + a.get('lunge', 0) * -.8 + a.get('cast', 0) * .9
         s.tail = [-.4, .5][int(s.t)] + a.get('lunge', 0) * 1.2 + a.get('back', 0) * -.8
     def mat(s, **k):
-        for n, c in k.items(): s.m[n] = c if isinstance(c, tuple) else (glow(c[1:]),) if c[0] == '*' else ramp(c)
+        for n, c in k.items(): s.m[s.ns + n] = c if isinstance(c, tuple) else (glow(c[1:]),) if c[0] == '*' else ramp(c)
         return s
-    def glow(s, n, a, b='#ffffff'): s.m[n] = (glow(a, b),); return s
-    def ball(s, c, r, m, **k): s.f.ball(V(*c) * s.k, np.array(r, float) * s.k, m, **k); return s
-    def limb(s, p, r, m, **k): s.f.limb([V(*q) * s.k for q in p], np.array(r, float) * s.k, m, **k); return s
-    def tri(s, a, b, c, m, bias=0): s.f.tri(V(*a) * s.k, V(*b) * s.k, V(*c) * s.k, m, bias); return s
+    def glow(s, n, a, b='#ffffff'): s.m[s.ns + n] = (glow(a, b),); return s
+    def pt(s, k):
+        if k.get('paint') and s.ns: f, ns = k['paint'], s.ns; k['paint'] = lambda P, N: [(ns + n, c) for n, c in f(P, N)]
+        return k
+    def ball(s, c, r, m, **k): s.f.ball(V(*c) * s.k, np.array(r, float) * s.k, s.ns + m, **s.pt(k)); return s
+    def limb(s, p, r, m, **k): s.f.limb([V(*q) * s.k for q in p], np.array(r, float) * s.k, s.ns + m, **s.pt(k)); return s
+    def tri(s, a, b, c, m, bias=0): s.f.tri(V(*a) * s.k, V(*b) * s.k, V(*c) * s.k, s.ns + m, bias); return s
     def quad(s, a, b, c, d, m, bias=0): return s.tri(a, b, c, m, bias).tri(a, c, d, m, bias)
     def mark(s, p, face, rows, pal, slack=3): s.f.mark(V(*p) * s.k, face, rows, pal, slack); return s
     # ---- shared parts ----
@@ -85,14 +88,31 @@ def quadruped(b, f, body='body', bel='belly', long=1, fat=1, neck=(6, 5), legs=(
     n0 = V(0, y + 3.6, 7.5 * long) + o; h = n0 + V(0, neck[0], neck[1]) + b.head + V(0, hy, 0); mid = (n0 + h) / 2 + V(0, .6, -1.2); b.limb([n0, mid, h], [4.8 * fat, 4 * fat ** .5, 3.9], body, paint=pt)
     H = hsize * head; b.ball(h + V(0, .8, .4), (H, H * .93, H), body, paint=paint); s = V(0, -H * .16, H * .72); q = b.mouth
     b.ball(h + s, V(*snout) * head, body, paint=belly(bel, -.1)); b.ball(h + s + V(0, -1.4 * head - 1.6 * q, -.4 - q * .3), V(snout[0] * .86 + jaw, snout[1] * .62 + jaw * .5, snout[2] * .92 + jaw * .6) * head, bel)
-    if q: b.m.setdefault('gum', ramp('#8a2438')); b.ball(h + s + V(0, -1.1 * head, .5), V(snout[0] * .74, 1.3, snout[2] * .86) * head, 'gum')
+    if q: b.m.setdefault(b.ns + 'gum', ramp('#8a2438')); b.ball(h + s + V(0, -1.1 * head, .5), V(snout[0] * .74, 1.3, snout[2] * .86) * head, 'gum')
     for x in (-1, 1): b.mark(h + s + V(x * 1.5 * head, snout[1] * .45 * head, snout[2] * .82 * head), (x * .2, .3, 1), ['n'], {'n': '#2a1830'}, 3)
     t0 = V(0, y + 1, -9.4 * long) + o * .7; tl, tr, tu = tail[0], tail[1], tail[2]; sw = b.tail; T = [t0, t0 + V(sw * .8, -tl * .10, -tl * .32), t0 + V(sw * 2, tl * .02 * tailcurl, -tl * .66), t0 + V(sw * 3.2, tl * .34 * tailcurl, -tl * .92)]
     b.limb(T, [tr * .62, tr * .5, tr * .36, tr * .2], body, paint=belly(bel, -.4)); return dict(h=h, H=H, y=y, o=o, tip=T[-1], tail=T, snout=h + s, back=y + 6 * fat, L=long)
-def sheet(fn, form, size=1.0):
+def anchors(h, H, y, o, back, tip, L=1, **k): return dict(h=h, H=H, y=y, o=o, back=back, tip=tip, L=L, tail=k.get('tail') or [tip, tip, tip, tip], **{a: c for a, c in k.items() if a != 'tail'})
+class Kind:
+    """A family: body(b, f) builds the animal and returns its anchor points, feat(b, f, q) hangs its feature on any body."""
+    def __init__(s, body, feat, main, patt, rank=5): s.body, s.feat, s.main, s.patt, s.rank = body, feat, main, patt, rank
+    def __call__(s, b, f): q = s.body(b, f); s.feat(b, f, q)
+def fused(A, B_):
+    """The body and feature of one, the colours blended, and the feature of the other."""
+    def fn(b, f):
+        q = A.body(b, 2); A.feat(b, 2, q)
+        for n in ('body', 'fur', 'shell'):
+            if n in b.m: b.m[n] = ramp(blend(A.main, B_.main, .34))
+        for n in ('patt', 'belly2'):
+            if n in b.m: b.m[n] = ramp(B_.main)
+        b.ns = 'z_'; q2 = dict(q); q2['fused'] = 1; B_.feat(b, 2, q2); b.ns = ''
+    return fn
+def blend(a, b, t): x = mix(hexrgb(a), hexrgb(b), t); return '#%02x%02x%02x' % tuple(int(v) for v in np.clip(x, 0, 255))
+def sheet(fn, form, size=1.0, poses=None):
     from PIL import Image
-    c = CELL[form]; im = Image.new('RGBA', (c * 8, c * 3)); FY = [-22, 62, 158]
+    c = CELL[min(form, 2)]; im = Image.new('RGBA', (c * 8, c * 3)); FY = [-22, 62, 158]
     for r, yaw in enumerate(FY):
         for i, a in enumerate(POSES):
-            b = B(form, a, size); fn(b, form); up = getattr(b, 'up', 0); im.paste(render(b.f, b.m, c, c, yaw=yaw, pitch=15, foot=FOOT[form], shift=(0, up)), (i * c, r * c))
+            if poses and (r, i) not in poses: continue
+            b = B(min(form, 2), a, size); fn(b, min(form, 2)); up = getattr(b, 'up', 0); im.paste(render(b.f, b.m, c, c, yaw=yaw, pitch=15, foot=FOOT[min(form, 2)], shift=(0, up)), (i * c, r * c))
     return im

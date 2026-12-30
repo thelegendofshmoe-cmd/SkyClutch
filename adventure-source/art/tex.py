@@ -121,6 +121,22 @@ TILES = {
  'thatch': lambda: thatch(['#5e4122', '#7d5a2b', '#9c7434', '#b98f40', '#d1aa52', '#e8c973'], 8),
  'planks': lambda: planks(8, ['#4b2f2a', '#643f31', '#7d533b', '#966a48', '#ae8258', '#c69d6e'], '#2f1d24', 5),
  'floor': lambda: planks(8, ['#5b3829', '#744a30', '#8d5f3a', '#a57546', '#ba8b55', '#cfa368'], '#3a2323', 15, across=True),
+ 'marsh': lambda: grass(['#1f3a3c', '#2a4f48', '#356352', '#477a58', '#64955e', '#8fb56c'], 21, flecks=(('#b8d88a', 18),)),
+ 'mud': lambda: dirt(['#33303a', '#413b42', '#51474a', '#625552', '#75645c', '#8a7668'], 23),
+ 'autumn': lambda: grass(['#5a3a28', '#7a4c2a', '#9c652e', '#bd8234', '#d7a144', '#efc665'], 31, flecks=(('#d8532f', 90), ('#b8392c', 50), ('#f6dd8a', 40))),
+ 'field': lambda: furrow(['#4a3226', '#60412d', '#785236', '#906642', '#a87c50', '#c29a68'], 33),
+ 'snow': lambda: snow(['#8fa6cc', '#a9bedd', '#c3d5ea', '#d9e6f3', '#ebf3fa', '#fbfdff'], 41),
+ 'ice': lambda: ice(['#3f74a6', '#5590bd', '#74aed0', '#98cade', '#bfe2ec', '#ecfaff'], 43),
+ 'slate': lambda: stones(26, ['#3a4260', '#4a5474', '#5c6888', '#717e9c', '#8b98b2', '#aab6ca'], '#262b44', 45, sy=1.1),
+ 'crag': lambda: stones(14, ['#2f3654', '#3f4868', '#52607e', '#6b7a96', '#8c9bb4', '#c4d2e2'], '#1f233c', 47, sx=.8, sy=1.25, gap=1.7, warp=4, bevel=1.5, chips=100),
+ 'cave': lambda: stones(12, ['#2a2140', '#362b50', '#443862', '#554874', '#6a5c88', '#8878a0'], '#1a1430', 51, ['#1f4a5a', '#2a6a74', '#3a8f8c', '#66c0a8'], sx=.85, sy=1.2, gap=1.6, warp=4, bevel=1.3, chips=90),
+ 'loam': lambda: dirt(['#251d38', '#2f2645', '#3b3053', '#493c62', '#5a4a72', '#6f5e86'], 53),
+ 'glowmoss': lambda: grass(['#15324a', '#1a4658', '#205c66', '#2c7872', '#48987c', '#7cc490'], 55, flecks=(('#9af0d0', 60),)),
+ 'cloudstone': lambda: stones(18, ['#a896b8', '#bba9c4', '#cdbdd0', '#ddd0dc', '#ebe2e8', '#f8f2f2'], '#8a789f', 61, sy=1.1),
+ 'roof_tar': lambda: shingles(['#22303f', '#2d4050', '#3a5264', '#4d6a7a', '#668592', '#8ba8ae'], '#152030', 14),
+ 'roof_gold': lambda: shingles(['#6a3a22', '#8c5226', '#b06f2c', '#cd8d38', '#e4ab4e', '#f6cf7c'], '#3f2218', 15),
+ 'roof_snow': lambda: snowroof(['#3f3a5a', '#544c70', '#6d6486', '#8a819c', '#a8a0b4', '#c8c0cc'], '#28243e', 16),
+ 'log': lambda: planks(6, ['#3a2a30', '#50383a', '#684a45', '#806052', '#9a7a64', '#b89a80'], '#241a24', 17, across=True),
  'bark': lambda: bark(['#33232d', '#4a3234', '#64463c', '#7e5b48', '#997357', '#b59270'], 3, MOSS),
 }
 def dirt(cols, seed):
@@ -129,6 +145,23 @@ def dirt(cols, seed):
         x, y = r.integers(N, size=2); c = r.integers(1, len(cols) - 1); w = r.integers(2, 5)
         for i in range(w): put(a, y, x + i, hx(cols[min(c + 2, len(cols) - 1)])); put(a, y + 1, x + i, hx(cols[c])); put(a, y + 2, x + i, hx(cols[0]), .5)
     return a
+def furrow(cols, seed):  # ploughed rows
+    a = dirt(cols, seed); y = np.arange(N)[:, None] + noise(6, seed + 4) * 1.6; k = np.sin(y / 16 * 2 * np.pi); c = [hx(x) for x in cols]; a[k < -.55] = a[k < -.55] * .45 + c[0] * .55; m = (k > .62) & (noise(1, seed + 5) > -.4); a[m] = a[m] * .5 + c[5] * .5; return a
+def snow(cols, seed):
+    v = fbm(14, seed) * .11 + .66 + noise(4, seed + 2) * .05; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
+    for _ in range(120): x, y = r.integers(N, size=2); put(a, y, x, hx('#ffffff')); put(a, y + 1, x, hx(cols[1]), .5)
+    return a
+def ice(cols, seed):
+    v = fbm(16, seed) * .13 + .42; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
+    for _ in range(9):
+        x, y = r.random(2) * N; q = r.random() * 6.3
+        for t in range(r.integers(20, 60)): put(a, int(y), int(x), hx(cols[5]), .8); put(a, int(y) + 1, int(x), hx(cols[0]), .35); x += np.cos(q); y += np.sin(q); q += r.normal() * .14
+    for _ in range(26):
+        x, y = r.integers(N, size=2)
+        for t in range(r.integers(5, 14)): put(a, y - t, x + t, hx(cols[4]), .6)
+    return a
+def snowroof(tones, line, seed):
+    a = shingles(tones, line, seed); y, x = np.mgrid[:N, :N]; m = noise(7, seed) * .7 + noise(2, seed + 1) * .3 > -.15; b = snow(['#8fa6cc', '#a9bedd', '#c3d5ea', '#d9e6f3', '#ebf3fa', '#fbfdff'], seed + 2); a[m] = b[m]; e = m & ~np.roll(m, -1, 0); a[e] = hx('#a9bedd'); return a
 # ---------- cut-out plants, laid out on one sheet ----------
 def leaves(w, h, tones, seed, kind='round', dens=1.0, ragged=1.0):
     """A clump of leaves lit from the upper left."""
@@ -196,8 +229,91 @@ FLORA = {  # name: (w, h, painter)
  'blue': (28, 26, lambda: flower(28, 26, G1, ['#1a6fa8', '#2aa3d8', '#7fdcf5'], 1, 4)), 'red': (28, 26, lambda: flower(28, 26, G1, ['#9c2f3a', '#dc5546', '#ffa070'], 2, 5)), 'white': (28, 26, lambda: flower(28, 26, G1, ['#b9a9c9', '#e9e0ee', '#ffffff'], 3, 5, '#f0b040')), 'yellow': (28, 26, lambda: flower(28, 26, G1, ['#c97a1e', '#f2ab2f', '#ffe07a'], 5, 5, '#8a4a1e')),
  'window': (26, 30, lambda: window()), 'window0': (26, 30, lambda: window(lit=False)), 'square': (24, 24, lambda: window(24, 24, False)), 'door': (34, 50, lambda: door()), 'lamp': (10, 11, lambda: art(LAMP, LAMPP)),
  'candle': (5, 16, lambda: candle()), 'candle2': (5, 11, lambda: candle(h=11)), 'flame': (5, 16, lambda: candle('*#ffb43c', '*#fff6c8')), 'flame2': (5, 11, lambda: candle('*#ffb43c', '*#fff6c8', 11)), 'shroom': (26, 24, lambda: mushroom(26, 24, ['#7a2436', '#a33a3a', '#cc5a40', '#ea8450'], 1)), 'shroomb': (26, 24, lambda: mushroom(26, 24, ['#2a3f7a', '#3a62a3', '#4f8fcc', '#86c4ea'], 2)),
+ 'willow': (44, 72, lambda: willow(44, 72, ['#1b3f3a', '#285a48', '#3a7855', '#5a9a5e', '#8fc070', '#c8e08a'], 1)), 'pad': (30, 14, lambda: pad(30, 14, 1)), 'pad2': (30, 14, lambda: pad(30, 14, 2, True)), 'cattail': (24, 48, lambda: tuft(24, 48, ['#24474a', '#34605a', '#4f7f62', '#7ba06c', '#a9c07c'], 7, 14, ['#5a3a30', '#6f4a38', '#6f4a38'], .45)),
+ 'tuftm': (24, 20, lambda: tuft(24, 20, ['#1f3a3c', '#2a4f48', '#356352', '#477a58', '#64955e', '#8fb56c'], 11)), 'glowcap': (26, 24, lambda: mushroom(26, 24, ['#2a5f6a', '#2f8f8a', '#5ac8a8', '#c0ffe0'], 5)),
+ 'red1': (56, 48, lambda: leaves(56, 48, ['#4a1f2a', '#742a2c', '#a03a2e', '#c85a34', '#e88544', '#ffbe6a'], 13, 'maple')), 'tufta': (24, 20, lambda: tuft(24, 20, ['#6a4428', '#8c5e2c', '#b07f36', '#d0a348', '#eccb6c', '#fff0a8'], 14)), 'corn': (30, 58, lambda: corn(30, 58, 1)), 'sheaf': (34, 40, lambda: ink(sheaf(34, 40, 1))), 'sunflower': (28, 50, lambda: sunflower(28, 50, 1)), 'scarecrow': (48, 64, lambda: scarecrow(48, 64)),
+ 'snowpine': (56, 48, lambda: snowy(leaves(56, 48, PINE, 15, 'needle', 1.2), 15)), 'snowbush': (44, 36, lambda: ink(snowy(leaves(44, 36, PINE, 16, 'round', 1.2), 16), '#26304e')), 'tufts': (24, 20, lambda: tuft(24, 20, ['#4a6088', '#6a84ac', '#93abc8', '#bccfe2', '#dfeaf4', '#ffffff'], 17, 9)), 'icicle': (40, 22, lambda: icicles(40, 22, 1)),
+ 'crystal': (30, 40, lambda: crystal(30, 40, ['#2a4f8f', '#3f86c4', '#7fd0ee', '#e2fbff'], 1)), 'crystalp': (30, 40, lambda: crystal(30, 40, ['#5a2f8a', '#8a50c4', '#c48aee', '#f8e2ff'], 2)), 'root': (40, 60, lambda: ink(rootlet(40, 60, 1))),
+ 'fringea': (128, 24, lambda: fringe(['#6a4428', '#8c5e2c', '#b07f36', '#d0a348', '#eccb6c', '#fff0a8'], 2)), 'fringem': (128, 24, lambda: fringe(['#1f3a3c', '#2a4f48', '#356352', '#477a58', '#64955e', '#8fb56c'], 3)), 'fringes': (128, 24, lambda: fringe(['#8fa6cc', '#a9bedd', '#c3d5ea', '#d9e6f3', '#ebf3fa', '#ffffff'], 4)), 'fringeg': (128, 24, lambda: fringe(['#15324a', '#1a4658', '#205c66', '#2c7872', '#48987c', '#7cc490'], 5)),
  'fringe': (128, 24, lambda: fringe(G1, 1)), 'ivy': (48, 48, lambda: ivy(48, 48, 1)),
 }
+def dotted(a, y, x, c, al=255):
+    h, w = a.shape[:2]; y, x = int(y), int(x)
+    if 0 <= x < w and 0 <= y < h: a[y, x, :3] = hx(c); a[y, x, 3] = al
+def willow(w, h, tones, seed):  # long hanging strings of leaves
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4))
+    for i in range(30):
+        x = w * (.08 + .84 * r.random()); L_ = h * (.45 + .53 * r.random()) * (1 - abs(x / w - .5) * .35); b = r.integers(0, 3); s = r.normal() * .05
+        for t in range(int(L_)):
+            x += s + r.normal() * .16; k = min(5, b + int(t / L_ * 2.6) + (r.random() < .25)); dotted(a, t, x, tones[k])
+            if t % 3 == 0: d = -1 if (t // 3) % 2 else 1; dotted(a, t, x + d, tones[min(5, k + 1)]); dotted(a, t + 1, x + d * 2, tones[k])
+    return a
+def pad(w, h, seed, bloom=False):
+    a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]
+    for cx, cy, s in ((w * .36, h * .6, w * .32), (w * .78, h * .45, w * .2)):
+        k = np.hypot((x - cx) / s, (y - cy) / (s * .42)) < 1; k &= ~((x > cx) & (np.abs(y - cy - (x - cx) * .1) < (x - cx) * .16)); v = np.clip(.55 - (y - cy) / s * .7 - (x - cx) / s * .2, 0, .99); g = pal(v, ['#1f5a4a', '#2f7a55', '#4f9a5c', '#86c46c']); a[k, :3] = g[k]; a[k, 3] = 255
+    if bloom:
+        for dx, dy, c in ((-2, 0, '#e88fb0'), (2, 0, '#e88fb0'), (-1, -1, '#ffc4d4'), (1, -1, '#ffc4d4'), (0, -2, '#ffe4ec'), (0, 0, '#ffe38a'), (0, -1, '#ffffff'), (-1, 1, '#c86a90'), (1, 1, '#c86a90')): dotted(a, h * .45 + dy, w * .4 + dx, c)
+    return a
+def corn(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); T = ['#5a5a2a', '#7a7a34', '#a09a44', '#c8bc5c', '#ecdc8a']
+    for c in (.3, .68):
+        x = w * c; top = r.integers(0, 6)
+        for y in range(h - 1, top, -1): dotted(a, y, x, T[1]); dotted(a, y, x + 1, T[2])
+        for i in range(7):
+            y = h - 6 - i * 7; d = -1 if i % 2 else 1; L_ = 11 - i * .7
+            for t in np.linspace(0, 1, 26): X = x + d * L_ * t; Y = y - np.sin(t * 2.5) * 6; dotted(a, Y, X, T[min(4, 1 + int(t * 3))]); dotted(a, Y + 1, X, T[1])
+        for j in range(8): dotted(a, h * .5 + j - 8, x + 3 + (j % 2), '#f6c84a'); dotted(a, h * .5 + j - 8, x + 4, '#d99a2e')
+        for j in range(7): dotted(a, top + j, x + r.integers(-2, 3), '#e8d08a')
+    return a
+def sheaf(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); T = ['#7a5426', '#a07634', '#c89a44', '#e6bf62', '#fbe39a']
+    for i in range(150):
+        u = r.normal() * .3; u = np.clip(u, -.5, .5)
+        for y in range(h): t = y / h; wd = .30 + abs(t - .58) * 1.05; X = w / 2 + u * w * wd * 1.2 + np.sin(i) * .6; dotted(a, y, X, T[int(np.clip(1.6 + (i % 5) * .5 - t * .8 - u * 2, 0, 4))]) if y > r.integers(0, 5) else None
+    for x in range(w): 
+        for y in range(int(h * .55), int(h * .55) + 4):
+            if a[y, x, 3]: a[y, x, :3] = hx('#9c3f2e' if y % 4 else '#c8603e')
+    return a
+def sunflower(w, h, seed):
+    a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]
+    for cx, cy, s in ((w * .4, h * .22, 7.5), (w * .74, h * .42, 5.5)):
+        for yy in range(int(cy), h): dotted(a, yy, cx, '#4f7a34'); dotted(a, yy, cx + 1, '#6f9a40')
+        for q in (.55, .75): 
+            for t in range(7): dotted(a, h * q + abs(t - 3) * .4, cx + (t if q < .6 else -t), '#6f9a40'); dotted(a, h * q + 1 + abs(t - 3) * .4, cx + (t if q < .6 else -t), '#4f7a34')
+        q = np.arctan2(y - cy, x - cx); d = np.hypot(x - cx, y - cy); k = d < s * (.8 + .2 * np.cos(q * 9)); g = np.where((d > s * .72)[..., None], hx('#f09a2a'), hx('#ffcf4a')); a[k, :3] = g[k]; a[k, 3] = 255; k = d < s * .45; a[k, :3] = hx('#5a3424'); k = np.hypot(x - cx + 1, y - cy + 1) < s * .2; a[k, :3] = hx('#8a5434')
+    return ink(a)
+def scarecrow(w, h):
+    a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]; cx = w / 2
+    def r_(x0, y0, x1, y1, c): a[int(y0):int(y1), int(x0):int(x1), :3] = hx(c); a[int(y0):int(y1), int(x0):int(x1), 3] = 255
+    r_(cx - 2, 20, cx + 2, h, '#6a4632'); r_(cx - 2, 20, cx, h, '#8a6044'); r_(4, 27, w - 4, 30, '#7a5238')
+    for i in range(12): r_(cx - 9 - i * .15, 26 + i * 2, cx + 9 + i * .15, 28 + i * 2, ['#8f3f2f', '#a84c36'][(i // 2) % 2])
+    r_(6, 25, cx - 6, 33, '#a84c36'); r_(cx + 6, 25, w - 6, 33, '#8f3f2f'); r_(cx - 5, 36, cx, 41, '#d8a83a'); r_(cx + 3, 41, cx + 8, 46, '#5f7a4a')
+    for i in range(16):
+        for t in range(6): dotted(a, 26 + (i % 8) + t * .3, (5 - t) if i < 8 else (w - 6 + t), '#e6c062'); dotted(a, 49 + t, cx - 9 + i * 1.2, '#e6c062')
+    k = np.hypot((x - cx) / 8, (y - 17) / 8) < 1; g = np.where((x < cx + 2)[..., None], hx('#e8cf9a'), hx('#c9a870')); a[k, :3] = g[k]; a[k, 3] = 255
+    for dx in (-3, 3): r_(cx + dx - 1, 15, cx + dx + 1, 18, '#3a2430')
+    for dx in range(-4, 5): dotted(a, 21 + (abs(dx) < 3), cx + dx, '#5a3424')
+    k = np.hypot((x - cx) / 15, (y - 10) / 2.6) < 1; a[k, :3] = hx('#b98f40'); a[k, 3] = 255; k = (np.abs(x - cx) < 4 + (y) * .42) & (y < 10) & (y > 0); a[k, :3] = hx('#d1aa52'); a[k, 3] = 255; r_(cx - 7, 7, cx + 8, 9, '#9c3f2e'); return ink(a)
+def snowy(a, seed):  # snow lies on whatever faces up
+    r = np.random.default_rng(seed); h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]; v = np.clip(noise(4, seed, 64)[:h, :w] * .5 - (y / h - .42) * 3.0, -9, 9); m = (a[..., 3] > 0) & (v > .1); q = pal(np.clip(.55 + v * .2 + noise(1, seed + 1, 64)[:h, :w] * .08, 0, .99), ['#9db4d6', '#b9cde4', '#d6e4f2', '#eef5fb', '#ffffff']); a[m, :3] = q[m]; return a
+def icicles(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4))
+    for x0 in range(2, w - 2, 4):
+        L_ = r.integers(6, h)
+        for t in range(L_): k = 1.6 * (1 - t / L_); [dotted(a, t, x0 + d, '#ffffff' if d < 0 else '#a9d4ec', 255) for d in np.arange(-k, k + .1, .7)]
+    return a
+def crystal(w, h, tones, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]
+    for bx, L_, s, wd in ((.3, .6, -.28, 3.4), (.72, .56, .3, 3.2), (.5, .97, .02, 4.6), (.16, .32, -.4, 2.2), (.87, .34, .42, 2.2)):
+        H = h * L_; cy = h - 1 - y; t = cy / H; cx = w * bx + s * cy; wdt = wd * np.where(t < .72, 1, np.clip((1 - t) / .28, 0, 1)); k = (np.abs(x - cx) < wdt) & (t <= 1) & (t >= 0); f = np.where(x - cx < -wdt * .25, 3, np.where(x - cx < wdt * .45, 2, 1)); e = np.abs(x - cx) > wdt - 1.05; q = np.array([hx(c) for c in tones]); a[k, :3] = q[f][k]; a[k, 3] = 250; a[k & e, :3] = q[0]; a[k & e, 3] = 255
+    return a
+def rootlet(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); T = ['#3a2a38', '#5a4248', '#7a5c56', '#a08068']
+    for i in range(5):
+        x = w * (.2 + .15 * i); L_ = h * (.5 + .48 * r.random()); s = 0
+        for t in range(int(L_)): s += r.normal() * .06; x += s * .4; k = 3.2 * (1 - t / L_) + .6; [dotted(a, t, x + d, T[3 if d < -k * .3 else 2 if d < k * .3 else 1]) for d in np.arange(-k, k + .1, .8)]
+    return a
 def art(rows, pal):
     a = np.zeros((len(rows), max(map(len, rows)), 4))
     for y, r in enumerate(rows):
@@ -246,11 +362,11 @@ def ivy(w, h, seed):
                 X, Y = int(x + r.normal() * 2.2), int(y + r.normal())
                 if 0 <= X < w - 1 and 0 <= Y < h: b = r.integers(1, 5); a[Y, X:X + 2, :3] = c[b]; a[Y, X:X + 2, 3] = 255
     return a
-def atlas(items, size=512, pad=2):
-    im = np.zeros((size, size, 4), np.uint8); x = y = rowh = 0; pos = {}
+def atlas(items, size=1024, tall=256, pad=2):
+    im = np.zeros((tall, size, 4), np.uint8); x = y = rowh = 0; pos = {}
     for n, (w, h, fn) in sorted(items.items(), key=lambda k: -k[1][1]):
         if x + w + pad > size: x = 0; y += rowh + pad; rowh = 0
-        assert y + h <= size, n
+        assert y + h <= tall, n
         im[y:y + h, x:x + w] = np.clip(fn(), 0, 255); pos[n] = [x, y, w, h]; x += w + pad; rowh = max(rowh, h)
     return im, pos
 def save(a, path):

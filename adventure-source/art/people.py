@@ -13,6 +13,16 @@ PEOPLE = {
  'wren': P(skin='#f0b98a', hair='#8f3f1f', coat='#7a5a2e', trim='#f4d58a', pants='#4a4a5a', boot='#5a3a2a', scarf='#c9483a', style='braid', lantern=1),
  'cook': P(skin='#d99a72', hair='#6b3a2a', coat='#b8603f', trim='#fff0d0', pants='#6a4a3a', boot='#4a2f2a', scarf='#fff0d0', style='bun', apron='#f3e6cc', wide=1.1, robe=1),
  'farmer': P(skin='#e0a67a', hair='#b07a3a', coat='#5f7a4a', trim='#e8d08a', pants='#6a5238', boot='#4a3428', scarf='#c9583a', style='straw'),
+ 'bram': P(skin='#c98f6c', hair='#c9c4c0', coat='#2f4f6e', trim='#e8c06a', pants='#3a3a4a', boot='#2f2a35', scarf='#a8483a', style='sailor', beard='#d8d2cc', wide=1.2, hat='#24384f'),
+ 'juno': P(skin='#8a5a3e', hair='#2a1c22', coat='#e0a92f', trim='#fff0c0', pants='#3f6a78', boot='#4a3a4a', scarf='#3f8f9c', style='hood', small=.88, hoodc='#e8b53a'),
+ 'tam': P(skin='#8f5f42', hair='#33222a', coat='#4f8f8a', trim='#ffe3a4', pants='#6a4a3a', boot='#4a3a4a', scarf='#e0a92f', style='bob', small=.72, lantern=1),
+ 'etta': P(skin='#eab890', hair='#7a5a8a', coat='#5a7a8f', trim='#ffd9a0', pants='#4a4a5a', boot='#3a3040', scarf='#d87a5a', style='braid', apron='#c9d8cf', robe=1),
+ 'perrin': P(skin='#e8c0a0', hair='#f0ece8', coat='#5f6a4a', trim='#c9b07a', pants='#4a4a50', boot='#33303a', scarf='#7a90a8', style='sailor', beard='#efe9e4', hat='#5a4a3a', small=.95),
+ 'isolde': P(skin='#d8a078', hair='#6a2f2a', coat='#8f3f2f', trim='#f0c05a', pants='#4a3530', boot='#3a2828', scarf='#e8a83a', style='brim', robe=1, hat='#5a2f2a', staff=1),
+ 'cass': P(skin='#f0c49c', hair='#c86a2f', coat='#6a7a3a', trim='#f3d98a', pants='#7a5a3a', boot='#4a3328', scarf='#c9583a', style='straw', small=.86),
+ 'miller': P(skin='#c98a62', hair='#4a3228', coat='#c9a86a', trim='#7a4a2e', pants='#6a4a38', boot='#3f2f28', scarf='#8f3f2f', style='bald', beard='#4a3228', apron='#efe2c4', wide=1.12),
+ 'astrid': P(skin='#c89070', hair='#dfe6ee', coat='#34406e', trim='#cfe4f2', pants='#3a3a5a', boot='#4a4258', scarf='#d86a5a', style='fur', robe=1, eye='#4a7ab0', cape='#28325a', hoodc='#e8eef4'),
+ 'nils': P(skin='#efc4a4', hair='#d8b87a', coat='#7a4a5a', trim='#f2ece4', pants='#3f4a6a', boot='#5a4a48', scarf='#5a90b0', style='fur', small=.8, hoodc='#c9b8a8'),
  'ranger': P(skin='#8f5a3f', hair='#241a2a', coat='#4b6b3a', trim='#d8c27a', pants='#5a4636', boot='#3a2b28', scarf='#a03f3a', style='hood', cape='#3d5a35', hoodc='#4b6b3a'),
 }
 def person(o, a):
@@ -56,7 +66,7 @@ def person(o, a):
     if k != 1: 
         for i, q in enumerate(f.p): f.p[i] = (q[0], q[1] * k, None if q[2] is None else q[2] * k, *q[3:])
         f.marks = [(m[0] * k + (0, .6, 0), *m[1:]) for m in f.marks]
-    mats = {n: ramp(c) for n, c in dict(skin=o['skin'], hair=o['hair'], coat=o['coat'], trim=o['trim'], pants=o['pants'], boot=o['boot'], scarf=o['scarf'], belt='#5a3a2a', iron='#4a4658', wood='#7a5236', apron=o.get('apron', '#ffffff'), cape=o.get('cape', '#000000'), hoodc=o.get('hoodc', o['coat']), beard=o.get('beard', '#000000')).items()}
+    mats = {n: ramp(c) for n, c in dict(skin=o['skin'], hair=o['hair'], coat=o['coat'], trim=o['trim'], pants=o['pants'], boot=o['boot'], scarf=o['scarf'], belt='#5a3a2a', iron='#4a4658', wood='#7a5236', apron=o.get('apron', '#ffffff'), cape=o.get('cape', '#000000'), hoodc=o.get('hoodc', o['coat']), beard=o.get('beard', '#000000'), hatc=o.get('hat', '#5a4a3a')).items()}
     mats['lamp'] = (glow('#5f8fd8', '#eaf4ff') if o.get('lantern') == 2 else glow('#ff9d2e', '#fff6c8'),); mats['straw'] = ramp('#d9b25a'); return f, mats
 def hair(f, o, hy, sw):
     st = o['style']; H = 'hair'
@@ -95,6 +105,20 @@ def hair(f, o, hy, sw):
     elif st == 'straw':
         cap(8.6, 1.2, -1.2); f.ball((0, hy + 4.8, -.4), (13.4, 1.5, 12.6), 'straw'); f.ball((0, hy + 7.4, -.6), (7.6, 4.6, 7.4), 'straw')
         for t in np.linspace(0, 6.28, 20): f.ball((np.cos(t) * 7.4, hy + 5.8, np.sin(t) * 7.2 - .5), 1, 'coat')
+    elif st == 'sailor':
+        for x in np.linspace(-1, 1, 9): f.limb([(x * 7.6, hy + 2, -abs(1 - x * x) * 6 - 1), (x * 7.8, hy - 4.4, -abs(1 - x * x) * 6 - 1)], [2, 1.5], H)
+        f.ball((0, hy + 6.4, -.8), (9, 3.4, 8.6), 'hatc'); f.ball((0, hy + 8.4, -1.2), (9.6, 3, 9.2), 'hatc'); f.limb([(-5.6, hy + 4.2, 7), (0, hy + 4, 9.6), (5.6, hy + 4.2, 7)], [1.4, 1.9, 1.4], 'belt'); f.ball((0, hy + 6.8, 7.8), (1.6, 1.6, .9), 'trim')
+        if o.get('beard'):
+            for x in np.linspace(-1, 1, 9): f.limb([(x * 6.8, hy - 3 + abs(x) * 2, 5.8 - x * x * 3), (x * 4.6, hy - 9.6 + abs(x) * 3, 6.4 - x * x * 2.6)], [2.3, 1.4], 'beard')
+            f.limb([(-3.4, hy - 3.2, 7.4), (0, hy - 2.7, 8.2), (3.4, hy - 3.2, 7.4)], [1, 1.4, 1], 'beard')
+    elif st == 'brim':
+        cap(8.7, 1.2, -1.2); f.ball((0, hy + 5, -.4), (13, 1.3, 11.6), 'hatc'); f.limb([(0, hy + 5.6, -.8), (0, hy + 9.6, -1.4), (1.6, hy + 13, -2.4)], [7.2, 5.4, 3.4], 'hatc')
+        for t in np.linspace(0, 6.28, 20): f.ball((np.cos(t) * 7.3, hy + 6.4, np.sin(t) * 7.1 - .6), 1.1, 'trim')
+        for x in (-1, 1): f.limb([(x * 6.6, hy + 2.6, 4), (x * 8.2, hy - 3, 3), (x * 7.4, hy - 9, 2.4)], [2.2, 2.1, .9], H)
+    elif st == 'fur':
+        f.ball((0, hy + 1.2, -1.8), (9.6, 9.1, 8.4), 'coat'); r = np.random.default_rng(3)
+        for t in np.linspace(-.24, 1.24, 24) * np.pi: f.ball((np.cos(t) * 8.8, hy - .8 + np.sin(t) * 8.4, 4.2 + np.sin(t) * .8), 1.9 + r.random() * .5, 'hoodc', bias=.08)
+        for x in (-4, -1, 2.6): f.limb([(x, hy + 6.2, 5.6), (x * 1.3 + 1, hy + 2.6, 7.7)], [2, .8], H)
     elif st == 'hood':
         f.ball((0, hy + 1.2, -1.8), (9.8, 9.3, 8.6), 'hoodc'); f.limb([(0, hy + 8, -4), (0, hy + 6, -11)], [4, .8], 'hoodc')
         for t in np.linspace(-.18, 1.18, 22) * np.pi: f.ball((np.cos(t) * 8.4, hy - .6 + np.sin(t) * 8, 4.4 + np.sin(t) * .8), 1.5, 'hoodc', bias=.08)
