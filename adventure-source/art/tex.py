@@ -325,7 +325,7 @@ def snowy(a, seed, line=.50):  # a thick pillow of snow on whatever faces up, bl
     h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]; n = noise(7, seed, 64)[:h, :w]; n2 = noise(3, seed + 2, 64)[:h, :w]; r = np.random.default_rng(seed); edge = h * (line + .075 * np.sin(x / w * 17 + r.random() * 6) + .05 * np.sin(x / w * 31 + r.random() * 6)) - ((x / w - .5) * 2) ** 2 * h * .12
     solid = a[..., 3] > 0
     for _ in range(5): solid = solid | np.roll(solid, 1, 0) & np.roll(solid, -1, 0) | np.roll(solid, 1, 1) & np.roll(solid, -1, 1)
-    d = edge - y; m = solid & (d > 0); k = np.clip(.30 + d / (h * .26) * .55 + n2 * .07 - (x / w - .5) * .28, 0, .99); q = pal(k, ['#8aa3cc', '#a9c0de', '#c8d9ec', '#e2ecf6', '#f4f9fd', '#ffffff']); a[m, :3] = q[m]; a[m, 3] = 255; return a
+    solid = solid | (((x / w - .5) * 2) ** 2 + ((y / h - .5) * 2) ** 2 < .62); d = edge - y; m = solid & (d > 0); k = np.clip(.30 + d / (h * .26) * .55 + n2 * .07 - (x / w - .5) * .28, 0, .99); q = pal(k, ['#8aa3cc', '#a9c0de', '#c8d9ec', '#e2ecf6', '#f4f9fd', '#ffffff']); a[m, :3] = q[m]; a[m, 3] = 255; return a
 def icicles(w, h, seed):
     r = np.random.default_rng(seed); a = np.zeros((h, w, 4))
     for x0 in range(2, w - 2, 4):

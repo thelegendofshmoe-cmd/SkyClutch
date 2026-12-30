@@ -16,6 +16,7 @@ PEOPLE = {
  'bryony': P(skin='#c98f68', hair='#7a3b2a', coat='#b5652f', trim='#f4dfae', pants='#4c5a46', boot='#5a3c2a', scarf='#4f8f5a', style='bun', apron='#d8c090', staff=0, eye='#5a7a3a'),
  'fenwick': P(skin='#c98f68', hair='#7a3b2a', coat='#4f6b3f', trim='#c9b27a', pants='#5a4636', boot='#3c2c26', scarf='#8a6a4a', style='beardy', beard='#7a3b2a', apron='#7a6248', lantern=1, wide=1.08, eye='#5a7a3a'),
  'tup': P(skin='#8a5a40', hair='#2a1c24', coat='#e0a03c', trim='#fff0c8', pants='#4a7a6a', boot='#8a5a3a', scarf='#e0604a', style='curls', small=.74, eye='#4a3424'),
+ 'posy': P(skin='#e2ab84', hair='#d8d4dc', coat='#3f7a78', trim='#f0c96a', pants='#5a4a5a', boot='#4a3430', scarf='#d8707a', style='bun', apron='#b88a58', wide=1.04, eye='#5a6a9a'),
  'elder': P(skin='#e9b591', hair='#e8e4ea', coat='#6b4a86', trim='#f0c96a', pants='#4a3560', boot='#3b2a35', scarf='#e8d9b8', style='bun', robe=1, staff=1),
  'smith': P(skin='#b9764f', hair='#3a2523', coat='#8a5232', trim='#e2b877', pants='#4b4a55', boot='#33272b', scarf='#d9c19a', style='bald', beard='#5a3426', apron='#c9a876', wide=1.18),
  'kid': P(skin='#f3c39b', hair='#e0a83c', coat='#d8604f', trim='#fff0c8', pants='#4a6a8a', boot='#7a4a2e', scarf='#fff0c8', style='bob', small=.78),
