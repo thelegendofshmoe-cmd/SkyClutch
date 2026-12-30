@@ -1,0 +1,4 @@
+// node test/look.mjs <place> <x> <z> <out> [w h] : one picture of a place
+import { stage } from './stage.mjs'; const [id, x, z, out, w = 1280, h = 720, mood] = process.argv.slice(2);
+const G = await stage(+w, +h, 'initGL,drawWorld,placeOf,Cam,setMood,AREAS,R,Fx'); G.initGL(G.plat); let t0 = Date.now(); const p = G.placeOf(id); console.log('build', Date.now() - t0, 'ms tris', p.m.tris, 'parts', p.m.parts.length, 'lights', p.lights.length); G.setMood(mood || G.AREAS[id].mood); G.Cam.x = +x; G.Cam.z = +z - .6; G.Cam.y = p.y(+x, +z) + .5;
+const S = (sheet, x, z, row, col = 0, flip) => ({ sheet, cw: 48, ch: 56, col, row, flip, x, y: p.y(x, z), z }); const X = +x, Z = +z; G.Fx.see = { x: X, y: p.y(X, Z), z: Z }; t0 = Date.now(); G.drawWorld(p, [S('hero1', X, Z, 0), S('elder', X - 2.4, Z - 1, 1), S('smith', X + 3, Z + .5, 1, 0, true), S('kid', X + 2, Z + 2.4, 2, 2)], 3.3); G.gl.finish(); G.shot(out); console.log('frame', Date.now() - t0, 'ms', G.gl.getError());

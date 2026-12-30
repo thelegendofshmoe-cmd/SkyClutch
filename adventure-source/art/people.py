@@ -1,0 +1,113 @@
+"""Heroes and townsfolk. Sheet: 3 rows (toward you, right, away), 8 columns: stand, breathe, walk x4, act, hurt. Cell 48 x 56, feet 5 px from the bottom."""
+import sys, numpy as np
+from sculpt import *
+CW, CH = 48, 56
+P = lambda **k: k
+PEOPLE = {
+ 'hero1': P(skin='#f0b98a', hair='#a8431f', coat='#1f7f86', trim='#f4d58a', pants='#4a3b57', boot='#6b3f2a', scarf='#e8a33a', style='spiky', cape='#175a66', lantern=1),
+ 'hero2': P(skin='#c98a5e', hair='#33263f', coat='#c9542f', trim='#ffe3ad', pants='#3a4a6b', boot='#4b352c', scarf='#4fa08e', style='short', hood=1, lantern=1, small=.9),
+ 'elder': P(skin='#e9b591', hair='#e8e4ea', coat='#6b4a86', trim='#f0c96a', pants='#4a3560', boot='#3b2a35', scarf='#e8d9b8', style='bun', robe=1, staff=1),
+ 'smith': P(skin='#b9764f', hair='#3a2523', coat='#8a5232', trim='#e2b877', pants='#4b4a55', boot='#33272b', scarf='#d9c19a', style='bald', beard='#5a3426', apron='#c9a876', wide=1.18),
+ 'kid': P(skin='#f3c39b', hair='#e0a83c', coat='#d8604f', trim='#fff0c8', pants='#4a6a8a', boot='#7a4a2e', scarf='#fff0c8', style='bob', small=.78),
+ 'vesper': P(skin='#ead0c4', hair='#dfe3f2', coat='#e6e3ee', trim='#8f9cc4', pants='#8a8ca8', boot='#6a6f8f', scarf='#9fb0d8', style='long', robe=1, lantern=2, cape='#c3c8e0', eye='#5a78c8'),
+ 'wren': P(skin='#f0b98a', hair='#8f3f1f', coat='#7a5a2e', trim='#f4d58a', pants='#4a4a5a', boot='#5a3a2a', scarf='#c9483a', style='braid', lantern=1),
+ 'cook': P(skin='#d99a72', hair='#6b3a2a', coat='#b8603f', trim='#fff0d0', pants='#6a4a3a', boot='#4a2f2a', scarf='#fff0d0', style='bun', apron='#f3e6cc', wide=1.1, robe=1),
+ 'farmer': P(skin='#e0a67a', hair='#b07a3a', coat='#5f7a4a', trim='#e8d08a', pants='#6a5238', boot='#4a3428', scarf='#c9583a', style='straw'),
+ 'ranger': P(skin='#8f5a3f', hair='#241a2a', coat='#4b6b3a', trim='#d8c27a', pants='#5a4636', boot='#3a2b28', scarf='#a03f3a', style='hood', cape='#3d5a35', hoodc='#4b6b3a'),
+}
+def person(o, a):
+    f = Fig(); k = o.get('small', 1); wd = o.get('wide', 1); sw = np.sin(a.get('w', 0) * np.pi * 2) if 'w' in a else 0; up = abs(np.cos(a.get('w', .25) * np.pi * 2)) * 1.1 if 'w' in a else a.get('b', 0) * -.7
+    act, hurt = a.get('act', 0), a.get('hurt', 0); lz = 3.6 * sw; robe = o.get('robe'); hy = 27.5 + up - hurt * 2; ty = up - hurt
+    for s in (-1, 1):  # legs and boots
+        z = lz * s; ft = max(0, -sw * s) * 1.6
+        f.limb([(s * 2.6 * wd, 10 + ty, 0), (s * 2.9 * wd, 5.5 + ft, z * .5 + .4), (s * 3 * wd, 2.6 + ft, z)], [2.7, 2.4, 2.2], 'pants'); f.ball((s * 3 * wd, 1.7 + ft, z + .7), (2.4, 1.8, 3.2), 'boot'); f.limb([(s * 3 * wd, 4.2 + ft, z * .9), (s * 3 * wd, 2.6 + ft, z)], [2.6, 2.4], 'boot')
+    # body, coat skirt
+    f.limb([(0, 18.5 + ty, -.2), (0, 14 + ty, 0), (0, 10.5 + ty, .2)], [4.6 * wd, 4.9 * wd, 5.1 * wd], 'coat', flat=(1, .9, .82)); low = 2.2 if robe else 7.4
+    for x in np.linspace(-1, 1, 9): f.limb([(x * 4 * wd, 11 + ty, np.sqrt(1 - x * x * .9) * 3.4), (x * 5.6 * wd, low + ty * .4, np.sqrt(1 - x * x * .9) * 4.4 + sw * x)], [1.7, 1.9 if robe else 1.6], 'coat'); f.limb([(x * 4 * wd, 11 + ty, -np.sqrt(1 - x * x * .9) * 3.2), (x * 5.6 * wd, low + ty * .4, -np.sqrt(1 - x * x * .9) * 4)], [1.7, 1.8], 'coat')
+    for x in np.linspace(-1, 1, 15): f.ball((x * 5.9 * wd, low - .6 + ty * .4, np.sqrt(max(0, 1 - x * x)) * 4.7 + sw * x), .95, 'trim')
+    f.limb([(0, 17 + ty, 4.1), (0, 9 + ty, 4.7)], [.55, .55], 'trim')
+    for x in np.linspace(-1, 1, 11): f.ball((x * 5 * wd, 11.6 + ty, np.sqrt(max(0, 1 - x * x)) * 4.4), 1, 'belt'); f.ball((x * 5 * wd, 11.6 + ty, -np.sqrt(max(0, 1 - x * x)) * 4.1), 1, 'belt')
+    f.ball((0, 11.6 + ty, 5), (1.3, 1.2, .8), 'trim')
+    if o.get('apron'): f.limb([(0, 16.5 + ty, 3.2), (0, 7 + ty, 4.4)], [4, 4.6], 'apron', flat=(1, 1, .5))
+    # arms: each swings against its leg
+    for s in (-1, 1):
+        z = -3.4 * sw * s; hand = np.array([s * 7.3 * wd, 10.6 + ty, z + 1.2]); el = np.array([s * 6.9 * wd, 14 + ty, z * .3 - .3])
+        if act and s == 1: hand, el = np.array([6.4, 26.5, 6.0]), np.array([8.3, 20.5, 2.5])
+        elif (o.get('lantern') or o.get('staff')) and s == 1: hand, el = np.array([7.9 * wd, 13.4 + ty, 4 - sw]), np.array([7.6 * wd, 13.6 + ty, .4])
+        if hurt: hand, el = np.array([s * 9.5, 18, 2]), np.array([s * 8, 17, 0])
+        f.limb([(s * 4.7 * wd, 18 + ty, -.2), el, hand], [2.5, 2.3, 2.1], 'coat'); f.ball(hand, 1.9, 'skin'); f.ball(hand * .8 + el * .2, 2.15, 'trim')
+        if s == 1 and o.get('lantern'):
+            q = hand + (0, -3.6, .8); f.ball(q + (0, 1.9, 0), (1.7, .7, 1.7), 'iron'); f.ball(q, (1.7, 1.9, 1.7), 'lamp'); f.ball(q - (0, 1.9, 0), (1.7, .6, 1.7), 'iron')
+        if s == 1 and o.get('staff'): f.limb([(hand[0] + .4, 0, hand[2]), (hand[0] + .3, 27, hand[2] - .5), (hand[0] + 2, 32, hand[2]), (hand[0] - 1.5, 33.5, hand[2])], [.9, .8, .8, .5], 'wood'); f.ball((hand[0] - .2, 29.6, hand[2]), 1.7, 'lamp')
+    # scarf
+    for t in np.linspace(0, 2 * np.pi, 22): f.ball((np.cos(t) * 4.3 * wd, 19.6 + ty, np.sin(t) * 3.9), 1.55, 'scarf')
+    if o.get('cape'):
+        for x in np.linspace(-1, 1, 11): f.limb([(x * 4.6, 19 + ty, -3.2), (x * 6, 13 + ty, -5 - abs(sw)), (x * 6.8, 6 + ty * .4 + abs(x), -5.6 - 2 * abs(sw) + x * sw)], [1.3, 1.4, 1.5], 'cape')
+    else: f.limb([(-1.5, 19.5 + ty, -4), (-2.6, 15 + ty, -5.4 - abs(sw)), (-3.2 + sw, 11 + ty, -5.6 - abs(sw) * 1.4)], [1.5, 1.4, 1], 'scarf')
+    # head
+    f.ball((0, hy, .2), (8, 7.7, 7.4), 'skin', bias=.08); f.ball((-7.6, hy - 1.2, 0), (1.3, 1.9, 1.3), 'skin'); f.ball((7.6, hy - 1.2, 0), (1.3, 1.9, 1.3), 'skin')
+    eye = (['k', 'k'] if a.get('blink') else ['WK', 'WK', 'CC'][:3]); pal = {'K': '#241530', 'W': '#ffffff', 'C': o.get('eye', '#3d6a8a'), 'k': '#5a3324', 'm': '#a8553f', 'r': '#e88f6c'}
+    if hurt: eye = ['kk']
+    for s in (-1, 1):
+        e = [r[::s] if len(r) > 1 else r for r in (['KK', 'KW', 'CC'] if s > 0 else ['KK', 'WK', 'CC'])] if not (hurt or a.get('blink')) else ['kk']
+        f.mark((s * 3.2, hy - 1.0, 7.2), (s * .42, 0, 1), e, pal, 4); f.mark((s * 5.2, hy - 4, 6.2), (s * .6, 0, 1), ['r'], pal, 3)
+    if not o.get('beard'): f.mark((0, hy - 4.6, 7.2), (0, 0, 1), ['mm'] if not hurt else ['mm', 'mm'], pal, 3)
+    hair(f, o, hy, sw)
+    if k != 1: 
+        for i, q in enumerate(f.p): f.p[i] = (q[0], q[1] * k, None if q[2] is None else q[2] * k, *q[3:])
+        f.marks = [(m[0] * k + (0, .6, 0), *m[1:]) for m in f.marks]
+    mats = {n: ramp(c) for n, c in dict(skin=o['skin'], hair=o['hair'], coat=o['coat'], trim=o['trim'], pants=o['pants'], boot=o['boot'], scarf=o['scarf'], belt='#5a3a2a', iron='#4a4658', wood='#7a5236', apron=o.get('apron', '#ffffff'), cape=o.get('cape', '#000000'), hoodc=o.get('hoodc', o['coat']), beard=o.get('beard', '#000000')).items()}
+    mats['lamp'] = (glow('#5f8fd8', '#eaf4ff') if o.get('lantern') == 2 else glow('#ff9d2e', '#fff6c8'),); mats['straw'] = ramp('#d9b25a'); return f, mats
+def hair(f, o, hy, sw):
+    st = o['style']; H = 'hair'
+    cap = lambda r=8.9, y=1.6, z=-1.3, m=H: f.ball((0, hy + y, z), (r, 7.9, 8.1), m)
+    if st == 'spiky':
+        cap()
+        for x, y, z, X, Y, Z, r in [(-5, 5, 5, -8, 1.5, 7.6, 2.4), (-2.4, 6.5, 6, -4, 2.2, 8.4, 2.3), (1, 7, 6, 1.6, 2.6, 8.6, 2.3), (4.4, 5.6, 5, 6.6, 1.6, 7.6, 2.3), (-6, 7, 0, -10.8, 9.5, -1, 2.8), (-2, 8.5, 0, -4, 13.6, 0, 3), (2.5, 8.4, 0, 4.6, 13.4, -1, 3), (6, 6.5, -1, 11, 8.6, -2, 2.8), (-6.4, 0, -4, -9.6, -4.6, -5, 2.6), (6.4, 0, -4, 9.6, -4.6, -5, 2.6), (0, 0, -7, 0, -7.5, -8.4, 3.2), (-4, 1, -6.4, -6, -6.6, -8, 2.8), (4, 1, -6.4, 6, -6.6, -8, 2.8)]: f.limb([(x, hy + y, z), (X, hy + Y, Z)], [r, .5], H)
+    elif st == 'short':
+        cap(8.7, 1.9, -1.2)
+        for x in (-5.4, -2.8, 0, 2.8, 5.2): f.limb([(x, hy + 6.6, 4.4), (x * 1.2 + 1.2, hy + 2.7 + abs(x) * -.1, 7.6)], [2.4, 1.1], H)
+        for x in (-1, 1): f.limb([(x * 7.2, hy + 3, 1), (x * 8, hy - 2.6, 1.6)], [2, .8], H)
+        f.limb([(1, hy + 8.6, -1), (3.4, hy + 12.4, -2.4)], [2, .5], H)
+        for t in np.linspace(.15, .85, 14) * np.pi * 2 + np.pi / 2: f.ball((np.cos(t) * 5.8, 20.6, np.sin(t) * 5.4), 2.2, 'coat')
+    elif st == 'bun':
+        cap(8.8, 1.7, -1.3); f.ball((0, hy + 9.6, -4), 4.4, H); f.limb([(-6, hy + 9.6, -3), (6.4, hy + 11, -3.4)], [.6, .6], 'trim')
+        for x in (-1, 1): f.limb([(0, hy + 7.4, 5), (x * 5, hy + 4.4, 6.6), (x * 7.9, hy - 1, 3.4), (x * 7.8, hy - 5, 2)], [2.2, 2, 1.9, 1], H)
+    elif st == 'bald':
+        for x in np.linspace(-1, 1, 9): f.limb([(x * 7.4, hy + 1 - abs(x) * 1, -abs(1 - x * x) * 6 - 1), (x * 7.6, hy - 4, -abs(1 - x * x) * 6 - 1)], [1.7, 1.5], H)
+        for x in np.linspace(-1, 1, 9): f.limb([(x * 6.8, hy - 3 + abs(x) * 2, 5.8 - x * x * 3), (x * 5, hy - 8.6 + abs(x) * 2.6, 6.2 - x * x * 2.6)], [2.2, 1.3], 'beard')
+        f.limb([(-3.4, hy - 3.2, 7.4), (0, hy - 2.7, 8.2), (3.4, hy - 3.2, 7.4)], [1, 1.4, 1], 'beard')
+        for x in (-1, 1): f.limb([(x * 1.8, hy + 1.7, 7.5), (x * 5, hy + 2, 6.4)], [.8, .7], 'beard')
+    elif st == 'bob':
+        cap(9.2, 1.4, -1.2)
+        for x in np.linspace(-1, 1, 7): f.limb([(x * 3.6, hy + 7.4, 4.6), (x * 6, hy + 2.4, 7.3 - x * x * 2)], [2.4, 1.3], H)
+        for t in np.linspace(0, np.pi, 9): f.limb([(np.cos(t) * 8, hy, -np.sin(t) * 6.6 + 1), (np.cos(t) * 8.8, hy - 6, -np.sin(t) * 7 + 1)], [2.4, 1.6], H)
+        f.ball((5, hy + 7.6, 3), (2.4, 1.6, 1.4), 'coat'); f.ball((8, hy + 6.4, 2), (2, 1.8, 1.4), 'coat')
+    elif st == 'long':
+        cap(8.9, 1.7, -1.3)
+        for t in np.linspace(-.12, 1.12, 13) * np.pi: f.limb([(np.cos(t) * 8, hy + 1, -np.sin(t) * 6.4), (np.cos(t) * 8.8, hy - 8, -np.sin(t) * 7.4 - 1), (np.cos(t) * 7.4, hy - 16, -np.sin(t) * 8 - 2)], [2.3, 2.1, .9], H)
+        for x in (-1, 1): f.limb([(0, hy + 7.6, 5), (x * 4.6, hy + 4.8, 6.9), (x * 7.8, hy - .6, 4)], [2.1, 1.8, 1.1], H)
+    elif st == 'braid':
+        cap(8.9, 1.6, -1.2)
+        for x in (-5.4, -2.6, .4, 3.4, 5.8): f.limb([(x, hy + 6.8, 4.4), (x * 1.25 - 1, hy + 2.5, 7.4)], [2.4, .9], H)
+        for i in range(7): f.ball((3.4 + i * .6, hy - 1 - i * 2.6, -5.6 + i * 1.7), 2.4 - i * .16, H)
+        f.ball((7.4, hy - 18.6, 5.4), 1.5, 'scarf')
+    elif st == 'straw':
+        cap(8.6, 1.2, -1.2); f.ball((0, hy + 4.8, -.4), (13.4, 1.5, 12.6), 'straw'); f.ball((0, hy + 7.4, -.6), (7.6, 4.6, 7.4), 'straw')
+        for t in np.linspace(0, 6.28, 20): f.ball((np.cos(t) * 7.4, hy + 5.8, np.sin(t) * 7.2 - .5), 1, 'coat')
+    elif st == 'hood':
+        f.ball((0, hy + 1.2, -1.8), (9.8, 9.3, 8.6), 'hoodc'); f.limb([(0, hy + 8, -4), (0, hy + 6, -11)], [4, .8], 'hoodc')
+        for t in np.linspace(-.18, 1.18, 22) * np.pi: f.ball((np.cos(t) * 8.4, hy - .6 + np.sin(t) * 8, 4.4 + np.sin(t) * .8), 1.5, 'hoodc', bias=.08)
+        for x in (-4, -1, 2.6): f.limb([(x, hy + 6.2, 5.6), (x * 1.3 + 1, hy + 2.6, 7.7)], [2, .8], H)
+FR = [dict(b=0), dict(b=1), dict(w=.25), dict(w=.5), dict(w=.75), dict(w=1.), dict(act=1), dict(hurt=1)]
+YAW = [0, 68, 180]
+def sheet(o):
+    im = Image.new('RGBA', (CW * 8, CH * 3))
+    for r, y in enumerate(YAW):
+        for c, a in enumerate(FR): f, m = person(o, a); im.paste(render(f, m, CW, CH, yaw=y, pitch=16), (c * CW, r * CH))
+    return im
+if __name__ == '__main__':
+    out = sys.argv[1]
+    from multiprocessing import Pool
+    def one(n): sheet(PEOPLE[n]).save(f'{out}/{n}.png', optimize=True)
+    with Pool(4) as p: p.map(one, [n for n in PEOPLE if len(sys.argv) < 3 or n in sys.argv[2:]])
