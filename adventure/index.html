@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <!--SITE-->
-<meta name="description" content="Hatch, tame, battle, evolve and merge dragons. A free game for your phone.">
+<meta charset="utf-8">
+<meta name="description" content="A creature adventure in a lantern-lit pixel world. A free game for your phone.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skyclutch">
@@ -11,9 +12,21 @@
 <script>
 addEventListener('load', () => { // offline copy, and a new version only when the game says nothing would be lost
   const sw = navigator.serviceWorker, calm = () => { try { return !window.SKY || !SKY.calm || SKY.calm(); } catch { return true; } }; if (!sw || location.protocol !== 'https:') return; let newer = false;
-  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '77e2c220b7') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
+  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '9b674628c9') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
   sw.register('../sw.js', { scope: '../' }).then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return r.update(); }).catch(() => {});
 });
+{ // an Install button in the corner of the title screen, only while the phone offers it. On iPhone it says where to tap
+  const app = (() => { try { return navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch { return false; } })(), ios = !app && /iPhone|iPad|iPod/.test(navigator.userAgent); let offer = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; }); addEventListener('appinstalled', () => { offer = null; });
+  if (app) try { navigator.storage.persist().catch(() => {}); } catch {} // ask the phone not to clear the save
+  addEventListener('load', () => {
+    const b = document.createElement('button'); b.id = 'install'; b.hidden = true; b.textContent = 'Install app';
+    b.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));margin:0;max-width:min(300px,90vw);z-index:2;background:#4d7f35;border:2px solid #d9ad5e';
+    b.onclick = () => { if (offer) { const p = offer; offer = null; p.prompt(); } else b.textContent = 'Tap Share in Safari, then Add to Home Screen'; }; document.body.append(b);
+    const home = () => { try { return document.getElementById('msg').hidden && document.getElementById('box').hidden && G.mode === 'title' && Title.step === 'home' && !G.menu; } catch { return false; } };
+    setInterval(() => { b.hidden = !((offer || ios) && home()); }, 300);
+  });
+}
 </script>
 <!--/SITE--><meta charset="utf-8">
 <title>Skyclutch: The Borrowed Flame</title>

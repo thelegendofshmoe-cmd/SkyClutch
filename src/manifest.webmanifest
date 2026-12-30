@@ -1,13 +1,13 @@
 {
-  "name": "Skyclutch",
+  "name": "Skyclutch: The Borrowed Flame",
   "short_name": "Skyclutch",
-  "description": "Hatch, tame, battle, evolve and merge dragons.",
+  "description": "A creature adventure: explore, befriend, battle and evolve in a lantern-lit pixel world.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#2b1a22",
-  "theme_color": "#2b1a22",
+  "background_color": "#1a1226",
+  "theme_color": "#1a1226",
   "categories": ["games"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

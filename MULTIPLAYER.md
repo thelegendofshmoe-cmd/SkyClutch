@@ -42,7 +42,7 @@ The rules and the show are two separate parts. This is the most important item, 
 - Hero names: letters only, 12 at most, with a list of names to pick from first, so nobody needs to use a real one.
 
 ### 5. The page
-- Relative addresses only, and `adventure/index.html` works on its own. When it becomes the main page I add the install, offline and update parts from the repo.
+- Relative addresses only, and `adventure/index.html` works on its own. It is the main page now, and `build.py` in the top folder adds the install, offline and update parts.
 - Provide `window.SKY = { calm: () => true or false }`. It says whether the page may reload for an update (true on the title or while walking with nothing unsaved, false in battles, menus and trades).
 - List every file it needs at runtime in `adventure/files.json` (`["index.html", "tiles.png"]`, paths inside `adventure/`), because the offline copy is made from it.
 
