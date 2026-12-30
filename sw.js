@@ -1,9 +1,9 @@
 // The service worker of this site (Lanternkin, first called Skyclutch: the old name stays in saves and caches, so nothing is lost). build.py fills in the build name, so every release is a new one.
 // One worker looks after the whole site. The battle game's page is left alone unless it is on the list (CORE), so it never mixes with the app.
 // Online, the page is always asked for fresh. With no connection (or a very slow one) the saved copy opens.
-const BUILD = 'f6c4d6ef3c', CACHE = 'skyclutch-' + BUILD;
+const BUILD = '71c27ca65a', CACHE = 'skyclutch-' + BUILD;
 const CORE = ["index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "adventure/index.html"];
-const EXTRA = ["adventure/art.js?b=ed2b5ae1d6", "adventure/art2.js?b=bc2ceedc36"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
+const EXTRA = ["adventure/art.js?b=1e47cbcaa4", "adventure/art2.js?b=bc2ceedc36"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
 const pageOf = url => { let p = url.pathname.slice(new URL('./', location).pathname.length); if (!p || p.endsWith('/')) p += 'index.html'; return CORE.includes(p) ? p : 'index.html'; };
 const apart = url => !CORE.includes('battle/index.html') && url.pathname.startsWith(new URL('./battle', location).pathname);
 const isExtra = url => EXTRA.some(u => new URL(u, new URL('./', location)).href === url.href);

@@ -7,6 +7,7 @@ Every person and creature is a PNG in `sheets/`. Draw over it, keep the size and
 
 - **People** (`hero1.png`, `elder.png`, ...): cells of 48 x 56, 8 across, 3 down. Rows: facing you, facing right (mirrored for left), facing away. Columns: stand, breathe, four walking steps, arm raised, hurt. Feet stand 5 pixels above the bottom of the cell.
 - **Creatures** (`b_coalkin0.png` is form 1, `1` is form 2, `2` is form 3): cells of 56, 80 and 112 (an Elder is form 4, with cells of 160), also 8 across and 3 down. Columns: stand, breathe, step, step, draw back, strike, breath, hurt. Feet stand 5, 6 and 8 pixels above the bottom.
+- **Fourth forms** (`b_coalkin5.png` and ten more): cells of 144, 8 across and 3 down, feet 10 pixels above the bottom. `python3 art/crowns.py sheets` draws them. Files ending in 3 and 4 don't exist for ordinary families: 3 means a merged creature, 4 an Elder.
 - **Merged creatures** (`merged/m_coalkin_cairnip.png`, the two names in alphabetical order): like a form 3 creature. `python3 art/make.py sheets/merged pairs new` draws the ones that are missing.
 - **Ground, walls and roofs** (`t_grass.png`, ...): 128 x 128 and must repeat at the edges.
 - **Plants, windows, doors** are all on `flora.png`; `flora.json` says where each one is.
@@ -23,3 +24,9 @@ If you change a picture by hand, don't run the scripts in `art/` for that one ag
 `MODS=<folder with those three> sh release.sh "note"` builds, tests, and copies a version that works to `good/`.
 
 Saves are under `skyclutch.adventure.v1`. The battle game's saves are never touched. A creature's id, a place's id and the types never change once released.
+
+## How creatures grow, and their colours
+- `GROW` in `src/data.js` holds the levels at which each family changes. One level: it goes from its first form (`st` 0) straight to its big one (`st` 2), and it's the strongest. Two levels: 0, 1, 2. Three levels: 0, 1, 2 and then 5, the fourth form, whose big breath is stronger. `stages(id)` lists a family's forms in order.
+- A creature that somebody already has never goes back a form. An old middle form of a family that now grows once stays as it is, and goes on to the big form at its next change.
+- `moon` in a creature is its colour: 1 moonlit, 2 dawnlit, 3 dusky, 4 snowy, 5 golden. The colours are made from the ordinary picture when they're needed (`moonlit` and `dyed` in `src/data.js`).
+- `S.seen[id]` adds up what the player has had: 1 met, 2, 4, 8 and 512 for the forms, 16 to 256 for the colours. The battle screen, the Field book and the prizes in `src/colours.js` all read it.
