@@ -11,7 +11,7 @@ function cleanSave(o) { // used for the phone's own save and for a pasted code
 }
 function save() { if (!S) return; if (G.hero) S.pos = { map: G.hero.map, x: +G.hero.x.toFixed(2), y: +G.hero.y.toFixed(2), dir: G.hero.dir, mv: 0 }; G.dirty = false; Store.set(KEY, JSON.stringify(S)); }
 function load() { try { return cleanSave(JSON.parse(Store.get(KEY))); } catch { return null; } }
-const sawIt = c => { if (c.st === 3) S.fused[c.sp] = 1; else S.seen[c.sp] = (S.seen[c.sp] || 0) | 1 | 2 << c.st | (c.moon ? 16 : 0); }; // 1 met, 2 4 8 the three forms, 16 one with moonlit colours
+const sawIt = c => { if (c.st === 3) S.fused[c.sp] = 1; else S.seen[c.sp] = (S.seen[c.sp] || 0) | 1 | (c.st < 3 ? 2 << c.st : 2) | (c.moon ? 16 : 0); }; // 1 met, 2 4 8 the three forms, 16 one with moonlit colours
 const addCreature = c => { sawIt(c); if (S.team.length < MAXTEAM) S.team.push(c); else S.camp.push(c); return c; };
 const makeMine = (id, lv, st) => newCreature(S.hid, ++S.n, id, lv, st);
 // save codes: SKYA1.<text>.<check>

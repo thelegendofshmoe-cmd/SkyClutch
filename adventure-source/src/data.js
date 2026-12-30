@@ -64,17 +64,17 @@ function moonlit(d, id) { // d: the picture's pixels, id: which creature (a merg
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], l = r * .299 + g * .587 + b * .114, k = Math.max(0, 1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 70) * .55 * Math.min(1, l / 90); for (let j = 0; j < 3; j++) o[i + j] = (M[j * 3] * r + M[j * 3 + 1] * g + M[j * 3 + 2] * b) * (1 - k) + l * t[j] / tl * k; } return o;
 }
 const canMerge = (a, b) => a && b && a !== b && a.st === 2 && b.st === 2 && !!spOf(fuseId(a.sp, b.sp));
-const CAP = 40, EVO = [8, 16], FORM = [1, 1.22, 1.5, 1.7]; const need = lv => Math.round(14 + lv * 9 + lv * lv * 1.15); const formAt = lv => lv >= EVO[1] ? 2 : lv >= EVO[0] ? 1 : 0;
+const CAP = 40, EVO = [8, 16], FORM = [1, 1.22, 1.5, 1.7, 1.62]; const need = lv => Math.round(14 + lv * 9 + lv * lv * 1.15); const formAt = lv => lv >= EVO[1] ? 2 : lv >= EVO[0] ? 1 : 0;
 const nameOf = d => { const s = spOf(d.sp); return d.nick || s.names[Math.min(d.st, s.names.length - 1)]; };
 function stats(d) { const b = spOf(d.sp).base, m = FORM[d.st] * (1 + .1 * (d.lv - 1)); return { hp: Math.round(b[0] * m), atk: Math.round(b[1] * m), def: Math.round(b[2] * m), spd: Math.round(b[3] * (1 + .06 * (d.lv - 1)) * FORM[d.st]) }; }
 const movesOf = (id, st) => { const s = spOf(id), m = [s.hit]; for (const e of s.els) m.push(e + '1'); if (st > 0) for (const e of s.els) m.push(e + '2'); return m; };
 function moveInfo(id) { if (HIT[id]) return { id, name: HIT[id], kind: 'body', pow: 1, cost: -1 }; const e = id.slice(0, -1), n = id.slice(-1), E = EL[e]; if (!E) return null; return n === '1' ? { id, name: E.b1, kind: 'breath', el: e, pow: 1.55, cost: 2 } : { id, name: E.b2, kind: 'big', el: e, pow: 2.3, cost: 4, fx: E.fx, note: E.note }; }
-function newCreature(hid, n, id, lv, st = formAt(lv)) { return { uid: hid + '-' + n, sp: id, st, lv, xp: 0, hp: 1, moves: movesOf(id, st), from: hid }; } // hp is the share of health left, 0..1
+function newCreature(hid, n, id, lv, st = SP[id]?.elder ? 4 : formAt(lv)) { return { uid: hid + '-' + n, sp: id, st, lv, xp: 0, hp: 1, moves: movesOf(id, st), from: hid }; } // hp is the share of health left, 0..1
 function cleanCreature(x) { // anything in, a sound creature or null out. Everything loaded or received goes through here
-  if (!x || typeof x !== 'object' || typeof x.sp !== 'string' || !spOf(x.sp) || typeof x.uid !== 'string' || !/^[\w-]{1,40}$/.test(x.uid)) return null; const lv = Math.round(+x.lv); if (!(lv >= 1 && lv <= CAP)) return null; const both = !!spOf(x.sp).fused, st = both ? 3 : clamp(Math.round(+x.st) || 0, 0, 2), known = movesOf(x.sp, st);
+  if (!x || typeof x !== 'object' || typeof x.sp !== 'string' || !spOf(x.sp) || typeof x.uid !== 'string' || !/^[\w-]{1,40}$/.test(x.uid)) return null; const lv = Math.round(+x.lv); if (!(lv >= 1 && lv <= CAP)) return null; const both = !!spOf(x.sp).fused, st = both ? 3 : spOf(x.sp).elder ? 4 : clamp(Math.round(+x.st) || 0, 0, 2), known = movesOf(x.sp, st);
   const o = { uid: x.uid, sp: x.sp, st, lv, xp: clamp(Math.round(+x.xp) || 0, 0, need(lv)), hp: Number.isFinite(+x.hp) ? clamp(+x.hp) : 1, moves: known, from: typeof x.from === 'string' && /^\w{1,20}$/.test(x.from) ? x.from : '' }; if (typeof x.nick === 'string' && /^[A-Za-zÀ-ÿ]{1,12}$/.test(x.nick)) o.nick = x.nick;
   if (x.moon === 1) o.moon = 1; if (both) { if (!Array.isArray(x.parts) || x.parts.length !== 2) return null; const p = x.parts.map(cleanCreature); if (!p[0] || !p[1] || p[0].uid === p[1].uid || !canMerge(...p) || fuseId(p[0].sp, p[1].sp) !== x.sp) return null; o.parts = p; o.lv0 = clamp(Math.round(+x.lv0) || lv, 1, lv); } return o;
 }
 function mergeOf(uid, a, b) { const id = fuseId(a.sp, b.sp), lv = Math.max(a.lv, b.lv); return { uid, sp: id, st: 3, lv, xp: 0, hp: 1, moves: movesOf(id, 3), from: a.from, parts: [a, b], lv0: lv, ...(a.moon || b.moon ? { moon: 1 } : {}) }; } // the two stay whole inside
 function partOf(c) { const up = c.lv - c.lv0; return c.parts.map(p => ({ ...p, lv: Math.min(CAP, p.lv + up), hp: 1 })); } // what one learned, both learned
-const xpFor = u => Math.round((16 + u.lv * 10.5) * [1, 1.3, 1.75, 2.3][u.st]);
+const xpFor = u => Math.round((16 + u.lv * 10.5) * [1, 1.3, 1.75, 2.3, 2.6][u.st]);
