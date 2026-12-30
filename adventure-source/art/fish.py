@@ -34,7 +34,12 @@ def chorister(b): c = fish(b, '#e8d8e4', '#fff8f6', '#c8a0c0', L_=12, h=6, w=4, 
 def nibbler(b): fish(b, '#fff4ea', '#ffffff', '#f49a6a', L_=11, h=5.6, w=4.6, tail=9, top=5, dot='#e8582a', low=6)
 def herring(b): c = fish(b, '#9ad0c0', '#f4fff4', '#e8f4d8', L_=12, h=4.4, w=3, tail=5, top=2); b.mat(lf='#7ab04a', lf2='#b8d860'); [b.leaf(c + V(1.4, 2.4, z), (.3, .8, -.7), 12, 3, m, .2) for z, m in ((3, 'lf'), (-1, 'lf2'))]; b.leaf(c + V(1.4, 2.4, 3), (.3, .8, -.7), 12, -3, 'lf', .2)
 def grumble(b): c = fish(b, '#5a5a8a', '#c8b8c8', '#3a3a5e', L_=11, h=9, w=7, tail=5, top=3, dot='#3f3f68', low=4); b.mat(br='#1c1830', lip='#b87a8a'); b.limb([c + V(6.2, 5.2, 5.4), c + V(5, 3.8, 9.4)], [1, .8], 'br'); b.limb([c + V(4.8, -5, 7), c + V(3.6, -2.8, 10.4), c + V(0, -2.6, 11.6)], [1, 1.2, 1.2], 'lip')
-ALL = [thumbling, dawdler, perch, gerald, mudwink, char_, nibbler, kitefish, grumble, toast, moonbream, sock, chorister, herring]
+def brolly(b):
+    c = fish(b, '#5a7ab8', '#eef4ff', '#8ab0e0', L_=12, h=5.4, w=4, tail=6, top=.5); b.mat(p1='#d8485a', p2='#fff0dc', st='#7a5a44'); t = c + V(0, 15.5, 0); b.limb([c + V(0, 4, 0), t], [.6, .5], 'st')
+    for i in range(10): g, k = i / 10 * 6.283, (i + 1) / 10 * 6.283; P = lambda a: t + V(np.cos(a) * 7, -5.4, np.sin(a) * 10.5); m = 'p1' if i % 2 else 'p2'; M = lambda a: t + V(np.cos(a) * 4.6, -1.6, np.sin(a) * 7); b.tri(t + V(0, .4, 0), M(g), M(k), m); b.tri(t + V(0, .4, 0), M(k), M(g), m); b.quad(M(g), P(g), P(k), M(k), m); b.quad(M(k), P(k), P(g), M(g), m)
+    b.ball(t + V(0, 1, 0), .9, 'st')
+def welly(b): b.mat(a='#e0b03a', b_='#fbe48e', s_='#5a4a4a', o_='#3a2c34', w='#4aa0c8'); b.limb([V(0, 20, -5), V(0, 14, -5), V(0, 9, -4), V(0, 7, 1)], [5, 4.8, 5, 4.8], 'a', flat=(.8, 1, 1)); b.limb([V(0, 7, 0), V(0, 6.6, 9), V(0, 6.4, 12)], [4.6, 4.4, 3.6], 'a', flat=(.95, 1, 1)); [b.ball(V(0, 2.4, z), (4, 1.7, 3), 's_') for z in (-6, -2, 2, 6, 10, 13)]; [b.ball(V(0, y, -5), (4.6, 1.2, 5.6), 'b_') for y in (23, 24.6)]; [b.ball(V(0, 20 + i, -5), (4.1, 1.4, 5), 'a') for i in range(3)]; b.ball(V(1, 26, -5), (3.6, .8, 4.4), 'o_'); b.limb([V(3, 26, -8), V(3.4, 31, -12)], [.9, .7], 'w'); b.ball(V(3.4, 31, -12), (1, 1.6, 1.6), 'w')
+ALL = [thumbling, dawdler, perch, gerald, mudwink, char_, nibbler, kitefish, grumble, toast, moonbream, sock, chorister, herring, brolly, welly]
 if __name__ == '__main__':
     im = Image.new('RGBA', (W * len(ALL), H))
     for i, f in enumerate(ALL): b = B(1, dict(t=0), 1.0); f(b); im.paste(render(b.f, b.m, W, H, yaw=-78, pitch=10, foot=6, shift=(0, -2)).transpose(Image.FLIP_LEFT_RIGHT), (W * i, 0))

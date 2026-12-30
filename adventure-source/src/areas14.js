@@ -27,3 +27,4 @@ area({
   },
   live(p, f) { if (p.dry && Math.abs(Cam.z - 6) < 16) { const n = R.q ? 84 : 40; for (let c = 0; c < 6; c++) for (let k = 0; k <= n; k++) { const a = Math.PI * k / n, r = 8.6 - c * .36; glowAt(20 + Math.cos(a) * r, 1.2 + Math.sin(a) * r * .58, 3.8, R.q ? .36 : .5, BOWC[c], .19 * Math.min(1, .35 + Math.sin(a))); } } if (S?.flags.drdone) for (let i = 0; i < (R.q ? 10 : 4); i++) { const x = 5 + hash(i, 1) * 30, z = 12 + hash(i, 2) * 24, t = (G.t * .09 + hash(i, 3)) % 1; glowAt(x + Math.sin(G.t * .4 + i) * .5, p.y(x, z) + .2 + t * 1.6, z, .06, [.8, .95, 1], Math.sin(t * Math.PI) * .7); } },
 });
+Object.defineProperty(DAWN, 'drizzle', { enumerable: false, get: () => S?.flags.drdone ? 'dried' : undefined }); // once it's dry, and the sun's back, it has days and nights like everywhere else
