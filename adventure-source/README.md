@@ -1,12 +1,13 @@
 # Skyclutch: The Borrowed Flame (the adventure)
 
-A creature adventure: pixel people and creatures walking through a lit 3D world. `index.html` and `art.js` are the whole game (see `files.json`).
+A creature adventure: pixel people and creatures walking through a lit 3D world. `index.html`, `art.js` and `art2.js` are the whole game (see `files.json`). `art2.js` holds only the merged creatures, and the game starts without waiting for it.
 
 ## Change a picture yourself
-Every person and creature is a PNG in `sheets/`. Draw over it, keep the size and the grid, then run `python3 build.py`.
+Every person and creature is a PNG in `sheets/`. Draw over it, keep the size and the grid, then run `python3 build.py`. The build packs the pictures as WebP, which looks the same and is about half the size. It needs Pillow (`pip install pillow`).
 
 - **People** (`hero1.png`, `elder.png`, ...): cells of 48 x 56, 8 across, 3 down. Rows: facing you, facing right (mirrored for left), facing away. Columns: stand, breathe, four walking steps, arm raised, hurt. Feet stand 5 pixels above the bottom of the cell.
 - **Creatures** (`b_coalkin0.png` is form 1, `1` is form 2, `2` is form 3): cells of 56, 80 and 112, also 8 across and 3 down. Columns: stand, breathe, step, step, draw back, strike, breath, hurt. Feet stand 5, 6 and 8 pixels above the bottom.
+- **Merged creatures** (`merged/m_coalkin_cairnip.png`, the two names in alphabetical order): like a form 3 creature. `python3 art/make.py sheets/merged pairs new` draws the ones that are missing.
 - **Ground, walls and roofs** (`t_grass.png`, ...): 128 x 128 and must repeat at the edges.
 - **Plants, windows, doors** are all on `flora.png`; `flora.json` says where each one is.
 - 32 pixels are one step in the world. A pixel saved at 250 opacity (instead of 255) glows in the dark.
@@ -15,8 +16,10 @@ If you change a picture by hand, don't run the scripts in `art/` for that one ag
 
 ## The parts
 - `src/rules.js` battle rules, plain data in and out. `src/battle.js` only shows what the rules say.
-- `src/data.js` types and creatures. `src/areas*.js` places. `src/story*.js` people, scenes and quests. `src/game.js` walking around. `src/render.js`, `src/view.js`, `src/map.js`, `src/props.js` the 3D world. `src/ui.js`, `src/menu.js` words and buttons.
+- `src/data.js` types and creatures. `src/life.js` weather, birds and footprints. `src/areas*.js` places. `src/story*.js` people, scenes and quests (7 is the side stories). `src/game.js` walking around. `src/render.js`, `src/view.js`, `src/map.js`, `src/props.js` the 3D world. `src/ui.js`, `src/menu.js` words and buttons.
 - `art/` draws every sheet: `python3 art/make.py sheets [name]`, `python3 art/people.py sheets [name]`, `python3 art/tex.py sheets [name]`.
-- `test/`: `node test/rules.mjs` for the rules; `test/page.mjs` opens the built page; `test/look.mjs` takes a picture of a place. The last two need `npm i gl jsdom @napi-rs/canvas` and run under `xvfb-run -a`.
+- `test/`: `node test/rules.mjs` for the rules; `test/page.mjs` opens the built page; `test/look.mjs` takes a picture of a place; `test/reach.mjs <place>` checks that everything there can be walked to; `test/journey.mjs <chapter>` plays a whole chapter with the real buttons and hands its save to the next one. All but the first need `npm i gl jsdom @napi-rs/canvas` and run under `xvfb-run -a`.
+
+`MODS=<folder with those three> sh release.sh "note"` builds, tests, and copies a version that works to `good/`.
 
 Saves are under `skyclutch.adventure.v1`. The battle game's saves are never touched. A creature's id, a place's id and the types never change once released.

@@ -13,7 +13,7 @@ const EL = {
   shade: { name: 'Shade', beats: ['storm', 'tide'], col: '#4a3d72', lite: '#c9a4f0', b1: 'Dusk breath', b2: 'Swallowed light', fx: 'blind', note: 'Blinds for 2 turns', trait: 'Hungry dark', tnote: 'Its body strikes heal it a little.' },
 };
 const TYPES = Object.keys(EL); const mult1 = (a, d) => EL[a].beats.includes(d) ? 1.5 : EL[d].beats.includes(a) ? .7 : 1; const mult = (a, els) => els.reduce((m, d) => m * mult1(a, d), 1); const bestEl = (els, foe) => els.slice().sort((a, b) => mult(b, foe) - mult(a, foe))[0];
-const HIT = { ram: 'Horn charge', dive: 'Sky dive', tail: 'Tail sweep', coil: 'Coil spring', stomp: 'Stomp', bite: 'Bite', claw: 'Claw swipe', sting: 'Sting', wing: 'Wing slash', pounce: 'Pounce', whirl: 'Whirl', pinch: 'Pinch', kick: 'Thunder kick' };
+const HIT = { ram: 'Horn charge', dive: 'Sky dive', tail: 'Tail sweep', coil: 'Coil spring', stomp: 'Stomp', bite: 'Bite', claw: 'Claw swipe', sting: 'Sting', wing: 'Wing slash', pounce: 'Pounce', whirl: 'Whirl', pinch: 'Pinch', kick: 'Thunder kick', slide: 'Belly slide' };
 // ---------- Creatures. base: health, attack, defence, speed. New ones go at the end; an id never changes ----------
 const SP = {};
 const sp = (id, names, el, hit, base, rare, about, o = {}) => SP[id] = { id, names, els: [].concat(el), hit, base, rare, about, ...o };
@@ -47,6 +47,9 @@ sp('puddlet', ['Puddlet', 'Tarnback', 'Lagoonarch'], 'tide', 'stomp', [90, 13, 1
 sp('sprigget', ['Sprigget', 'Petalyx', 'Orchidarch'], 'grove', 'claw', [66, 18, 12, 16], 0, 'It’s a flower. It’s a flower. It’s a flower. It’s not a flower.', { rank: 3, pre: 'Petal', suf: 'orchid', way: 'bold' });
 sp('nimbud', ['Nimbud', 'Cirrusk', 'Cloudmere'], 'gale', 'ram', [88, 15, 14, 9], 0, 'Slept in a cloud once, and the cloud came home with it.', { fly: 1, rank: 4, pre: 'Cirro', suf: 'mere', way: 'calm' });
 sp('barbet', ['Barblet', 'Tailwick', 'Lampscourge'], 'venom', 'tail', [70, 17, 15, 11], 0, 'Holds its lamp high, so that everybody can see where not to stand.', { rank: 3, pre: 'Lamp', suf: 'scourge', way: 'bold' });
+sp('kitelet', ['Kitelet', 'Skyray', 'Stormanta'], 'storm', 'whirl', [64, 17, 12, 16], 0, 'Nobody’s holding the other end of the string. Nobody ever was.', { fly: 1, rank: 2, pre: 'Kite', suf: 'manta', way: 'shy' });
+sp('flipkin', ['Flipkin', 'Skaterel', 'Emperorime'], 'frost', 'slide', [80, 15, 16, 10], 0, 'It walks badly on purpose. It slides beautifully by accident.', { rank: 3, pre: 'Emper', suf: 'orime', way: 'calm' });
+sp('orbitty', ['Orbitty', 'Ringlynx', 'Saturnyx'], 'star', 'pounce', [76, 17, 14, 14], 1, 'Things go round it. It thinks that’s normal.', { rank: 4, pre: 'Satur', suf: 'nyx' });
 const FAMILIES = Object.keys(SP).length;
 // ---------- Merged creatures: two families in one body. The id is both names in order, joined with a plus ----------
 const FUSED = {}, fuseId = (a, b) => [a, b].sort().join('+');

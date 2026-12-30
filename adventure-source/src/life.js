@@ -1,5 +1,5 @@
 // ---------- Small lives and weather: birds, butterflies, bats, showers and footsteps. Only looks, never rules ----------
-const LIFE = { wickhollow: ['perch', 'flit', 'flock'], thistledown: ['perch', 'flit', 'flock'], lowmere: ['gull', 'flit'], mirewalk: ['skim'], russet: ['perch', 'flock'], longacre: ['perch', 'flock'], winterstair: ['flock'], deepstair: ['bat'], gloamdeep: ['bat'], crownstair: ['flit', 'gull'], crown: ['flit'] };
+const LIFE = { wickhollow: ['perch', 'flit', 'flock'], thistledown: ['perch', 'flit', 'flock'], lowmere: ['gull', 'flit'], mirewalk: ['skim'], russet: ['perch', 'flock'], longacre: ['perch', 'flock'], winterstair: ['flock'], deepstair: ['bat'], gloamdeep: ['bat'], crownstair: ['flit', 'gull'], crown: ['flit'], glasshouse: ['flit', 'skim'], windward: ['gull', 'perch', 'flit'] };
 const SHOWER = { wickhollow: 1, thistledown: 1, lowmere: 1, mirewalk: 1, russet: 1 }, FLITC = [[1, .82, .3], [.95, .95, 1], [.55, .75, 1], [1, .55, .3], [.9, .6, .95]], BIRDC = [[[.45, .32, .26], [.85, .62, .42]], [[.26, .34, .5], [.9, .55, .32]], [[.36, .36, .42], [.8, .8, .84]]];
 let wet = 0, lifeAt = null, lives = [], lifeT = 0, hiss = 0, printN = 0; const part = (x, y, z, w, h, c, a = 1, turn = 0) => quadV(partV, x, y, z, w, h, [0, 0, 1, 1], c, a, turn);
 // Showers come round on the save's own clock: about a minute and a half of rain in every nine

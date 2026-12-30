@@ -27,6 +27,9 @@ PEOPLE = {
  'aldo': P(skin='#c08a6a', hair='#e8e4e0', coat='#3f6068', trim='#d8c8a0', pants='#4a4a54', boot='#33303a', scarf='#c06a4a', style='fur', beard='#e8e2da', hoodc='#a08a72', wide=1.06),
  'emmet': P(skin='#d8a078', hair='#8a4030', coat='#4a6f80', trim='#f0e2c8', pants='#4a4038', boot='#3a2f30', scarf='#d8743a', style='fur', hoodc='#c0a07a'),
  'hettie': P(skin='#7a4a34', hair='#2a1c20', coat='#c8743a', trim='#ffe8b8', pants='#5a3a34', boot='#3a2828', scarf='#f0c060', style='bun', apron='#f6ead0', robe=1, wide=1.08),
+ 'nan': P(skin='#c98a62', hair='#efeae6', coat='#e0a63a', trim='#fff0c8', pants='#4a5a6a', boot='#3a4450', scarf='#4a8fa8', style='brim', robe=1, hat='#c98a2c', apron='#8fb4c0'),
+ 'forge': P(skin='#7a4a38', hair='#2a1a1c', coat='#6a3a3a', trim='#f0b060', pants='#4a3a3a', boot='#2f2426', scarf='#e8823a', style='short', apron='#8a5a3a', wide=1.12),
+ 'basil': P(skin='#8a5a3e', hair='#dcd8d0', coat='#5f8a4a', trim='#f0dca0', pants='#6a5238', boot='#4a3428', scarf='#d86a8a', style='straw', beard='#e4e0d8', apron='#c9b07a', wide=1.04),
  'ranger': P(skin='#8f5a3f', hair='#241a2a', coat='#4b6b3a', trim='#d8c27a', pants='#5a4636', boot='#3a2b28', scarf='#a03f3a', style='hood', cape='#3d5a35', hoodc='#4b6b3a'),
 }
 def person(o, a):

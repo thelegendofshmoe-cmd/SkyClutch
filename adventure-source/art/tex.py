@@ -130,6 +130,10 @@ TILES = {
  'slate': lambda: stones(26, ['#3a4260', '#4a5474', '#5c6888', '#717e9c', '#8b98b2', '#aab6ca'], '#262b44', 45, sy=1.1),
  'crag': lambda: stones(14, ['#2f3654', '#3f4868', '#52607e', '#6b7a96', '#8c9bb4', '#c4d2e2'], '#1f233c', 47, sx=.8, sy=1.25, gap=1.7, warp=4, bevel=1.5, chips=100),
  'cave': lambda: stones(12, ['#2a2140', '#362b50', '#443862', '#554874', '#6a5c88', '#8878a0'], '#1a1430', 51, ['#1f4a5a', '#2a6a74', '#3a8f8c', '#66c0a8'], sx=.85, sy=1.2, gap=1.6, warp=4, bevel=1.3, chips=90),
+ 'sand': lambda: sand(['#a88358', '#c09a66', '#d3b07a', '#e2c48e', '#eed5a4', '#f8e6c0'], 71),
+ 'wetsand': lambda: sand(['#6f6058', '#83715f', '#97836c', '#ab967b', '#bfaa8c', '#d6c3a4'], 73),
+ 'ash': lambda: dirt(['#37303a', '#473e48', '#584d56', '#6b5e65', '#817277', '#9a898b'], 75),
+ 'basalt': lambda: stones(20, ['#2c232d', '#3a2e38', '#4a3b44', '#5d4a50', '#745d5f', '#907470'], '#8a2f1c', 77, sy=1.15, gap=1.8, bevel=1.2, chips=70),
  'loam': lambda: dirt(['#251d38', '#2f2645', '#3b3053', '#493c62', '#5a4a72', '#6f5e86'], 53),
  'glowmoss': lambda: grass(['#15324a', '#1a4658', '#205c66', '#2c7872', '#48987c', '#7cc490'], 55, flecks=(('#9af0d0', 60),)),
  'cloudstone': lambda: stones(18, ['#a896b8', '#bba9c4', '#cdbdd0', '#ddd0dc', '#ebe2e8', '#f8f2f2'], '#8a789f', 61, sy=1.1),
@@ -147,6 +151,11 @@ def dirt(cols, seed):
     return a
 def furrow(cols, seed):  # ploughed rows
     a = dirt(cols, seed); y = np.arange(N)[:, None] + noise(6, seed + 4) * 1.6; k = np.sin(y / 16 * 2 * np.pi); c = [hx(x) for x in cols]; a[k < -.55] = a[k < -.55] * .45 + c[0] * .55; m = (k > .62) & (noise(1, seed + 5) > -.4); a[m] = a[m] * .5 + c[5] * .5; return a
+def sand(cols, seed):  # ripples left by the wind, and a few shells
+    y = np.arange(N)[:, None] + noise(9, seed + 6) * 5 + noise(3, seed + 7) * 1.2; v = fbm(16, seed) * .10 + .56 + np.sin(y / 128 * 2 * np.pi * 12) * .065 + noise(1, seed + 2) * .035; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
+    for _ in range(170): x, y = r.integers(N, size=2); put(a, y, x, hx(cols[r.integers(0, 2) * 5]), .7)
+    for _ in range(7): x, y = r.integers(N, size=2); c = ['#fff3e2', '#f4b8a0', '#e8d0e0'][r.integers(3)]; [put(a, y + j, x + i, hx(c) * (1 - .12 * j)) for j in range(2) for i in range(3 - j)]; put(a, y + 2, x + 1, hx(cols[0]), .6)
+    return a
 def snow(cols, seed):
     v = fbm(14, seed) * .11 + .66 + noise(4, seed + 2) * .05; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
     for _ in range(120): x, y = r.integers(N, size=2); put(a, y, x, hx('#ffffff')); put(a, y + 1, x, hx(cols[1]), .5)
