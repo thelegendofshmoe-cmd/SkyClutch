@@ -8,8 +8,10 @@
 
 To let the adventure take over the main page: put it in adventure/ (index.html plus files.json, the list of files it needs), set MAIN = 'adventure', build.
 The battle game stays at battle/ with its saves, because saves belong to the site and not to a page.
+"python3 build.py release" also puts the install, offline and update parts into adventure/index.html (between its SITE marks) and
+adds the adventure's files to the offline copy. Plain "python3 build.py" leaves adventure/ alone.
 Fonts are in src/fonts (both under the SIL Open Font License). Icons are drawn by test/icons.mjs."""
-import base64, hashlib, json, pathlib
+import base64, hashlib, json, pathlib, re, sys
 MAIN = 'battle'
 here = pathlib.Path(__file__).parent; src = here / 'src'; adv = here / 'adventure'
 fonts = [('Grenze Gotisch', 700, 'grenze-gotisch-700'), ('Alegreya Sans', 500, 'alegreya-sans-500'), ('Alegreya Sans', 700, 'alegreya-sans-700'), ('Alegreya Sans', 800, 'alegreya-sans-800')]
@@ -26,17 +28,29 @@ head = lambda root: f'''<meta name="description" content="Hatch, tame, battle, e
 battle = lambda root: page.replace('<!--WEB-->', head(root)).replace('/*ROOT*/', root)
 
 out = {'battle/index.html': battle('../')}
-extra = []  # files the adventure needs, already in place in adventure/
-if (adv / 'files.json').exists():
+extra = []; release = 'release' in sys.argv or MAIN == 'adventure'
+UPDATE = """<script>
+addEventListener('load', () => { // offline copy, and a new version only when the game says nothing would be lost
+  const sw = navigator.serviceWorker, calm = () => { try { return !window.SKY || !SKY.calm || SKY.calm(); } catch { return true; } }; if (!sw || location.protocol !== 'https:') return; let newer = false;
+  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '/*BUILD*/') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
+  sw.register('../sw.js', { scope: '../' }).then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return r.update(); }).catch(() => {});
+});
+</script>"""
+if release and (adv / 'index.html').exists():
+    t = re.sub(r'<!--SITE-->.*?<!--/SITE-->\n?', '', (adv / 'index.html').read_text(), flags=re.S)
+    assert t.count('<head>') == 1, 'adventure/index.html needs one plain <head>'
+    out['adventure/index.html'] = t.replace('<head>', '<head>\n<!--SITE-->\n' + head('../') + '\n' + UPDATE + '\n<!--/SITE-->', 1)
     extra = ['adventure/' + f for f in json.loads((adv / 'files.json').read_text())]
+    for f in extra: assert (here / f).is_file() and '..' not in f, 'missing ' + f
 if MAIN == 'battle': out['index.html'] = battle('./')
 else:  # the main page is the adventure's own page, told to find its files in adventure/
-    out['index.html'] = (adv / 'index.html').read_text().replace('<head>', '<head>\n<base href="adventure/">', 1)
+    out['index.html'] = out['adventure/index.html'].replace('<head>', '<head>\n<base href="adventure/">', 1)
 out['manifest.webmanifest'] = (src / 'manifest.webmanifest').read_text()
 core = ['index.html', 'battle/index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + extra
 sw = (src / 'sw.js').read_text().replace('/*CORE*/[]', json.dumps(core))
 seen = hashlib.sha256((''.join(out.values()) + sw).encode())
-for f in extra: seen.update((here / f).read_bytes())
+for f in extra:
+    if f not in out: seen.update((here / f).read_bytes())
 build = seen.hexdigest()[:10]  # changes whenever anything a player gets changes
 out['sw.js'] = sw
 for f, t in out.items():
