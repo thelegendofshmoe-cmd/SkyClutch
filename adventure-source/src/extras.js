@@ -9,7 +9,7 @@ const JOBS = [ // each: when it shows, its name, what it says, and how far along
   [f => f.shz && !f.nand, 'Lost things', f => 'Five things on Nan’s list. Find them on the shore, then take each one home.', f => [given(f), 5]],
   [f => f.v_winterstair && !f.stoker, 'The Kiln', f => f.klz ? 'Marl’s fire keeps going low. There are three wheels to open.' : 'There’s a patch of bare ground on the Winterstair, where the snow won’t settle.', f => [sluices(f), 4]],
   [f => hasFlags(f, 'ck_'), 'Hidden honeycakes', f => 'There’s one in every house that you can go inside.', f => [hasFlags(f, 'ck_'), 12]],
-  [f => f.moonmet || Object.values(S.seen).some(v => v & 16), 'Moonlit friends', f => 'A rare few shine in the grass. They’ve got colours of their own.', f => [Object.values(S.seen).filter(v => v & 16).length, 33]],
+  [f => f.moonmet || Object.values(S.seen).some(v => v & 16), 'Moonlit friends', f => 'A rare few shine in the grass. They’ve got colours of their own.', f => [Object.values(S.seen).filter(v => v & 16).length, FAMILIES]],
   [f => f.merge, 'Two in one', f => 'Every pair makes somebody new.', f => [Object.keys(S.fused).length, MERGED]],
   [f => f.dawn, 'Friendly matches', f => 'Five old rivals would love a game.', f => [hasFlags(f, 'mt_'), 5]],
 ];
