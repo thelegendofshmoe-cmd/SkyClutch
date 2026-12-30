@@ -13,7 +13,7 @@
 <script>
 addEventListener('load', () => { // offline copy, and a new version only when the game says nothing would be lost
   const sw = navigator.serviceWorker, calm = () => { try { return !window.SKY || !SKY.calm || SKY.calm(); } catch { return true; } }; if (!sw || location.protocol !== 'https:') return; let newer = false;
-  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '71c27ca65a') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
+  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '1cf0fece92') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
   sw.register('../sw.js', { scope: '../' }).then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return r.update(); }).catch(() => {});
 });
 { // an Install button in the corner of the title screen, only while the phone offers it. On iPhone it says where to tap
@@ -48,7 +48,7 @@ button{font:700 18px "Alegreya Sans",sans-serif;min-height:46px;padding:0 20px;m
 </style></head>
 <body><canvas id="world"></canvas><canvas id="ui" tabindex="0" aria-label="Lanternkin, a game. Arrow keys walk, Enter talks, M opens the menu."></canvas><div id="msg" role="status">Lighting the lamps…</div>
 <div id="box" hidden><div role="dialog" aria-labelledby="note"><p id="note"></p><textarea id="code" aria-labelledby="note" spellcheck="false" autocomplete="off"></textarea><div><button id="ok">Load this game</button><button id="no">Close</button></div></div></div>
-<script src="art.js?b=1e47cbcaa4"></script>
+<script src="art.js?b=f1ffc56bcd"></script>
 <script src="art2.js?b=bc2ceedc36" async></script>
 <script>// ---------- Small tools ----------
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, smooth = t => t * t * (3 - 2 * t), step = (a, b, x) => smooth(clamp((x - a) / (b - a)));
@@ -596,14 +596,21 @@ function dyed(d, coat) { const o = new Uint8ClampedArray(d), R = coat === 5 ? [[
 const canMerge = (a, b) => a && b && a !== b && full(a) && full(b) && !!spOf(fuseId(a.sp, b.sp));
 const CAP = 40, FORMS = [null, [1.15, 1.42, 1.76], [1.04, 1.28, 1.64], [1, 1.22, 1.5]]; const formK = d => d.st === 3 ? 1.84 + .04 * (d.parts || []).filter(p => p.st === 5).length : d.st === 4 ? 1.72 : d.st === 5 ? 1.66 : (FORMS[SP[d.sp]?.grow?.length] || FORMS[3])[d.st]; /* fewer changes, more strength */ const need = lv => Math.round(14 + lv * 9 + lv * lv * 1.15);
 const nameOf = d => { const s = spOf(d.sp); return d.nick || s.names[Math.min(d.st === 5 ? 3 : d.st, s.names.length - 1)]; };
-function stats(d) { const b = spOf(d.sp).base, m = formK(d) * (1 + .1 * (d.lv - 1)); return { hp: Math.round(b[0] * m), atk: Math.round(b[1] * m), def: Math.round(b[2] * m), spd: Math.round(b[3] * (1 + .06 * (d.lv - 1)) * formK(d)) }; }
+// ---------- Finds from the road, and the charms they make. A creature wears one charm: ch in its record. Ids never change ----------
+const FINDS = { b0: { one: 'blushberry', many: 'blushberries', pic: 0 }, b1: { one: 'inkberry', many: 'inkberries', pic: 1 }, b2: { one: 'sunberry', many: 'sunberries', pic: 2 }, o0: { one: 'lampstone', many: 'lampstones', pic: 3 }, o1: { one: 'rainglass', many: 'rainglasses', pic: 4 }, o2: { one: 'dreamstone', many: 'dreamstones', pic: 5 } };
+const CHARM = { // k: health, attack, defence, speed times this much. The rest is in rules.js, except book, glow and two, which work after a fight
+  hearty: { name: 'Hearty charm', short: 'More health', note: 'Whoever wears it has more health.', pic: 0, known: 1, of: { b0: 4, o0: 1 }, k: [1.12, 1, 1, 1] }, claw: { name: 'Claw charm', short: 'Hits harder', note: 'Whoever wears it hits harder.', pic: 1, known: 1, of: { b0: 2, o0: 3 }, k: [1, 1.09, 1, 1] }, shell: { name: 'Shell charm', short: 'Takes less damage', note: 'Whoever wears it is harder to hurt.', pic: 2, known: 1, of: { o0: 3, o1: 2 }, k: [1, 1, 1.11, 1] }, feather: { name: 'Feather charm', short: 'Moves sooner', note: 'Whoever wears it is quicker.', pic: 3, known: 1, of: { b1: 3, o1: 1 }, k: [1, 1, 1, 1.18] },
+  kindred: { name: 'Kindred charm', short: 'Its breaths are stronger', note: 'Whoever wears it has stronger breaths.', pic: 4, of: { b2: 2, o0: 2, o2: 2 } }, ember: { name: 'Last light charm', short: 'Holds on once, when it would faint', note: 'Once in a battle, whoever wears it holds on when it should have fainted.', pic: 5, of: { b0: 3, o2: 2 } }, moss: { name: 'Moss charm', short: 'Heals a little every turn', note: 'Whoever wears it heals a little every turn.', pic: 6, of: { b0: 2, b1: 4 } }, bell: { name: 'Clear bell charm', short: 'Never dizzy, blind, burned or poisoned', note: 'Whoever wears it can’t be stunned, blinded, weakened, burned or poisoned by a breath.', pic: 7, of: { b1: 2, o1: 3 } }, clover: { name: 'Clover charm', short: 'More lucky hits', note: 'Whoever wears it is luckier.', pic: 8, of: { b1: 2, b2: 3 } },
+  honey: { name: 'Honey charm', short: 'Wild creatures trust it sooner', note: 'Wild creatures trust whoever wears it.', pic: 9, of: { b0: 3, b2: 3 } }, glow: { name: 'Lantern charm', short: 'Two lights for every win', note: 'While somebody in your team wears it, every win gives your lantern two lights.', pic: 10, of: { b2: 2, o1: 2 } }, book: { name: 'Bookworm charm', short: 'Learns faster', note: 'Whoever wears it learns more from every battle.', pic: 11, of: { b1: 3, b2: 2 } }, breath: { name: 'Deep breath charm', short: 'Starts with one more breath', note: 'Whoever wears it starts every battle with one more breath.', pic: 12, of: { o0: 2, o1: 2 } }, two: { name: 'Two lights charm', short: 'Everybody heals a bit after a win', note: 'While somebody in your team wears it, everybody heals a bit after a win.', pic: 13, of: { b0: 2, b1: 2, b2: 2 } },
+};
+function stats(d) { const w = CHARM[d.ch]?.k || [1, 1, 1, 1], b = spOf(d.sp).base, m = formK(d) * (1 + .1 * (d.lv - 1)); return { hp: Math.round(b[0] * m * w[0]), atk: Math.round(b[1] * m * w[1]), def: Math.round(b[2] * m * w[2]), spd: Math.round(b[3] * (1 + .06 * (d.lv - 1)) * formK(d) * w[3]) }; }
 const movesOf = (id, st) => { const s = spOf(id), m = [s.hit]; for (const e of s.els) m.push(e + '1'); if (st > 0) for (const e of s.els) m.push(e + (st === 5 ? '3' : '2')); return m; };
 function moveInfo(id) { if (HIT[id]) return { id, name: HIT[id], kind: 'body', pow: 1, cost: -1 }; const e = id.slice(0, -1), n = id.slice(-1), E = EL[e]; if (!E) return null; return n === '1' ? { id, name: E.b1, kind: 'breath', el: e, pow: 1.55, cost: 2 } : { id, name: n === '3' ? E.b3 : E.b2, kind: 'big', el: e, pow: n === '3' ? 2.75 : 2.3, cost: 4, fx: E.fx, note: E.note }; }
 function newCreature(hid, n, id, lv, st = SP[id]?.elder ? 4 : formOf(id, lv)) { return { uid: hid + '-' + n, sp: id, st, lv, xp: 0, hp: 1, moves: movesOf(id, st), from: hid }; } // hp is the share of health left, 0..1
 function cleanCreature(x) { // anything in, a sound creature or null out. Everything loaded or received goes through here
   if (!x || typeof x !== 'object' || typeof x.sp !== 'string' || !spOf(x.sp) || typeof x.uid !== 'string' || !/^[\w-]{1,40}$/.test(x.uid)) return null; const lv = Math.round(+x.lv); if (!(lv >= 1 && lv <= CAP)) return null; const both = !!spOf(x.sp).fused, st = both ? 3 : spOf(x.sp).elder ? 4 : Math.round(+x.st) === 5 ? stages(x.sp).pop() : clamp(Math.round(+x.st) || 0, 0, 2), known = movesOf(x.sp, st);
   const o = { uid: x.uid, sp: x.sp, st, lv, xp: clamp(Math.round(+x.xp) || 0, 0, need(lv)), hp: Number.isFinite(+x.hp) ? clamp(+x.hp) : 1, moves: known, from: typeof x.from === 'string' && /^\w{1,20}$/.test(x.from) ? x.from : '' }; if (typeof x.nick === 'string' && /^[A-Za-zÀ-ÿ]{1,12}$/.test(x.nick)) o.nick = x.nick;
-  if (coatOk(x.moon)) o.moon = x.moon; if (both) { if (!Array.isArray(x.parts) || x.parts.length !== 2) return null; const p = x.parts.map(cleanCreature); if (!p[0] || !p[1] || p[0].uid === p[1].uid || !canMerge(...p) || fuseId(p[0].sp, p[1].sp) !== x.sp) return null; o.parts = p; o.lv0 = clamp(Math.round(+x.lv0) || lv, 1, lv); } return o;
+  if (coatOk(x.moon)) o.moon = x.moon; if (typeof x.ch === 'string' && Object.hasOwn(CHARM, x.ch)) o.ch = x.ch; if (both) { if (!Array.isArray(x.parts) || x.parts.length !== 2) return null; const p = x.parts.map(cleanCreature); if (!p[0] || !p[1] || p[0].uid === p[1].uid || !canMerge(...p) || fuseId(p[0].sp, p[1].sp) !== x.sp) return null; o.parts = p; o.lv0 = clamp(Math.round(+x.lv0) || lv, 1, lv); } return o;
 }
 function mergeOf(uid, a, b) { const id = fuseId(a.sp, b.sp), lv = Math.max(a.lv, b.lv); return { uid, sp: id, st: 3, lv, xp: 0, hp: 1, moves: movesOf(id, 3), from: a.from, parts: [a, b], lv0: lv, ...(a.moon || b.moon ? { moon: Math.max(a.moon || 0, b.moon || 0) } : {}) }; } // the two stay whole inside
 function partOf(c) { const up = c.lv - c.lv0; return c.parts.map(p => ({ ...p, lv: Math.min(CAP, p.lv + up), hp: 1 })); } // what one learned, both learned
@@ -612,21 +619,21 @@ const xpFor = u => Math.round((16 + u.lv * 10.5) * [1, 1.3, 1.75, 2.3, 2.6, 2.1]
 // ---------- Battle rules. Plain data in, plain data out. No clock, no chance outside state.rng, no drawing, no sound ----------
 const Rules = (() => {
   const roll = s => { s.rng = s.rng + 0x6D2B79F5 | 0; let t = Math.imul(s.rng ^ s.rng >>> 15, 1 | s.rng); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const unit = d => { const q = stats(d), els = spOf(d.sp).els; return { uid: d.uid, sp: d.sp, st: d.st, lv: d.lv, nick: d.nick || '', ...(d.moon ? { moon: d.moon } : {}), els, moves: d.moves || movesOf(d.sp, d.st), max: q.hp, hp: Math.max(d.hp > 0 ? 1 : 0, Math.round(q.hp * (d.hp ?? 1))), atk: q.atk, def: q.def, spd: q.spd, br: 1 + (els.includes('tide') ? 1 : 0), trust: 0, ice: els.includes('frost') ? 1 : 0, burn: 0, poison: 0, weak: 0, blind: 0, stun: 0, shield: 0, dodge: 0, guard: 0, wind: 0 }; };
+  const unit = d => { const q = stats(d), els = spOf(d.sp).els; return { uid: d.uid, sp: d.sp, st: d.st, lv: d.lv, nick: d.nick || '', ...(d.moon ? { moon: d.moon } : {}), ...(CHARM[d.ch] ? { ch: d.ch } : {}), els, moves: d.moves || movesOf(d.sp, d.st), max: q.hp, hp: Math.max(d.hp > 0 ? 1 : 0, Math.round(q.hp * (d.hp ?? 1))), atk: q.atk, def: q.def, spd: q.spd, br: 1 + (els.includes('tide') ? 1 : 0) + (d.ch === 'breath' ? 1 : 0), trust: 0, ice: els.includes('frost') ? 1 : 0, burn: 0, poison: 0, weak: 0, blind: 0, stun: 0, shield: 0, dodge: 0, guard: 0, wind: 0 }; };
   function startBattle({ kind = 'wild', seed = 1, sides, boss = 0, ease = kind === 'wild' ? .62 : kind === 'friend' ? 1 : .8 }) { // sides: [{ team: [creature...], act: [0] }, ...]
     const s = { v: 1, kind, boss, ease, turn: 1, rng: seed | 0, over: '', wait: [], sides: sides.map(q => ({ team: q.team.map(unit), act: q.act ? q.act.slice() : [0] })) }; for (const q of s.sides) q.act = q.act.map(i => q.team[i] && q.team[i].hp > 0 ? i : q.team.findIndex(u => u.hp > 0)); if (boss) for (const u of s.sides[1].team) { u.max = Math.round(u.max * boss); u.hp = u.max; } return s;
   }
   const at = (s, side, slot = 0) => s.sides[side].team[s.sides[side].act[slot]]; const alive = (s, side) => s.sides[side].team.some(u => u.hp > 0);
   const can = (u, id) => { const m = moveInfo(id); return !!m && u.moves.includes(id) && (m.cost <= 0 || u.br >= m.cost); };
-  function hurt(s, ev, who, n, why) { const u = at(s, who.side, who.slot); n = Math.min(u.hp, Math.max(0, Math.round(n))); u.hp -= n; if (why) ev.push({ e: why, who, amount: n, hp: u.hp }); if (u.hp <= 0) { u.burn = u.poison = u.stun = u.wind = 0; ev.push({ e: 'faint', who }); } return n; }
+  function hurt(s, ev, who, n, why) { const u = at(s, who.side, who.slot); n = Math.min(u.hp, Math.max(0, Math.round(n))); if (n >= u.hp && u.ch === 'ember' && !u.held) { u.held = 1; n = u.hp - 1; ev.push({ e: 'held', who }); } u.hp -= n; if (why) ev.push({ e: why, who, amount: n, hp: u.hp }); if (u.hp <= 0) { u.burn = u.poison = u.stun = u.wind = 0; ev.push({ e: 'faint', who }); } return n; }
   function heal(ev, u, who, n) { n = Math.min(u.max - u.hp, Math.round(n)); if (n > 0) { u.hp += n; ev.push({ e: 'heal', who, amount: n, hp: u.hp }); } }
   function strike(s, ev, from, m, heavy) {
     const A = at(s, from.side, from.slot), to = { side: 1 - from.side, slot: 0 }, D = at(s, to.side, 0); if (!A || A.hp <= 0) return; if (!D || D.hp <= 0) return; const body = m.kind === 'body', el = m.el || bestEl(A.els, D.els); A.br = clamp(A.br - m.cost, 0, 6); ev.push({ e: 'move', from, to, move: m.id, el, heavy: heavy ? 1 : 0, br: A.br });
     if (A.blind && roll(s) < .35) { ev.push({ e: 'miss', from, to }); return; } if (D.dodge && m.fx !== 'pierce') { D.dodge = 0; ev.push({ e: 'dodge', who: to }); return; } if (D.els.includes('gale') && roll(s) < .12) { ev.push({ e: 'dodge', who: to, trait: 1 }); return; }
-    const k = body ? (mult(el, D.els) > 1 ? 1.2 : mult(el, D.els) < 1 ? .88 : 1) : mult(el, D.els); const crit = roll(s) < (A.els.includes('star') ? .2 : .07); let n = m.pow * (heavy ? 2.1 : 1) * A.atk / D.def * 72 * (1 + .1 * (D.lv - 1)) * .2 * (from.side ? s.ease : 1) * k * (.92 + roll(s) * .16) * (crit ? 1.5 : 1);
-    if (A.els.includes('ember') && A.hp < A.max / 2) n *= 1.25; if (body && A.els.includes('iron')) n *= 1.2; if (A.weak) n *= .7; if ((heavy || m.kind === 'big') && D.els.includes('stone')) n *= .67; const pierce = m.fx === 'pierce'; let blocked = 0; if (D.guard && !pierce) { n *= heavy ? .22 : .4; blocked = 1; } if (D.ice) { D.ice = 0; n *= .5; ev.push({ e: 'ice', who: to }); }
-    if (D.shield && !pierce) { const q = Math.min(D.shield, Math.round(n)); D.shield -= q; n -= q; blocked = 1; } n = Math.max(blocked && n < 1 ? 0 : 1, Math.round(n)); const was = D.hp; D.hp = Math.max(0, D.hp - n); ev.push({ e: 'hit', from, to, move: m.id, el, amount: was - D.hp, strong: k > 1.1 ? 1 : k < .9 ? -1 : 0, crit: crit ? 1 : 0, blocked, heavy: heavy ? 1 : 0, hp: D.hp, max: D.max }); if (D.wind && heavy) D.wind = 0;
-    if (m.fx) { const f = m.fx, set = (who, k, v) => { const u = at(s, who.side, who.slot); if (u.hp > 0) { u[k] = v; ev.push({ e: 'state', who, k, v }); } }; if (f === 'burn') set(to, 'burn', 3); if (f === 'poison') set(to, 'poison', 4); if (f === 'weak') set(to, 'weak', 3); if (f === 'blind') set(to, 'blind', 2); if (f === 'stun' && roll(s) < .5) set(to, 'stun', 1); if (f === 'shield') set(from, 'shield', Math.round(A.max * .25)); if (f === 'dodge') set(from, 'dodge', 1); if (f === 'drink') heal(ev, A, from, n * .45); if (f === 'breath') { A.br = clamp(A.br + 2, 0, 6); ev.push({ e: 'br', who: from, br: A.br }); } if (f === 'wind') { D.br = Math.max(0, D.br - 2); if (D.wind) { D.wind = 0; ev.push({ e: 'state', who: to, k: 'wind', v: 0 }); } ev.push({ e: 'br', who: to, br: D.br }); } }
+    const k = body ? (mult(el, D.els) > 1 ? 1.2 : mult(el, D.els) < 1 ? .88 : 1) : mult(el, D.els); const crit = roll(s) < (A.els.includes('star') ? .2 : .07) + (A.ch === 'clover' ? .12 : 0); let n = m.pow * (heavy ? 2.1 : 1) * A.atk / D.def * 72 * (1 + .1 * (D.lv - 1)) * .2 * (from.side ? s.ease : 1) * k * (.92 + roll(s) * .16) * (crit ? 1.5 : 1);
+    if (A.els.includes('ember') && A.hp < A.max / 2) n *= 1.25; if (body && A.els.includes('iron')) n *= 1.2; if (!body && A.ch === 'kindred') n *= 1.12; if (A.weak) n *= .7; if ((heavy || m.kind === 'big') && D.els.includes('stone')) n *= .67; const pierce = m.fx === 'pierce'; let blocked = 0; if (D.guard && !pierce) { n *= heavy ? .22 : .4; blocked = 1; } if (D.ice) { D.ice = 0; n *= .5; ev.push({ e: 'ice', who: to }); }
+    if (D.shield && !pierce) { const q = Math.min(D.shield, Math.round(n)); D.shield -= q; n -= q; blocked = 1; } n = Math.max(blocked && n < 1 ? 0 : 1, Math.round(n)); const was = D.hp; D.hp = Math.max(0, D.hp - n); let held = 0; if (!D.hp && D.ch === 'ember' && !D.held && was > 1) { D.held = 1; D.hp = 1; held = 1; } ev.push({ e: 'hit', from, to, move: m.id, el, amount: was - D.hp, strong: k > 1.1 ? 1 : k < .9 ? -1 : 0, crit: crit ? 1 : 0, blocked, heavy: heavy ? 1 : 0, hp: D.hp, max: D.max }); if (D.wind && heavy) D.wind = 0; if (held) ev.push({ e: 'held', who: to });
+    if (m.fx) { const f = m.fx, set = (who, k, v) => { const u = at(s, who.side, who.slot); if (u.hp > 0 && !(u.ch === 'bell' && ['burn', 'poison', 'weak', 'blind', 'stun'].includes(k))) { u[k] = v; ev.push({ e: 'state', who, k, v }); } }; if (f === 'burn') set(to, 'burn', 3); if (f === 'poison') set(to, 'poison', 4); if (f === 'weak') set(to, 'weak', 3); if (f === 'blind') set(to, 'blind', 2); if (f === 'stun' && roll(s) < .5) set(to, 'stun', 1); if (f === 'shield') set(from, 'shield', Math.round(A.max * .25)); if (f === 'dodge') set(from, 'dodge', 1); if (f === 'drink') heal(ev, A, from, n * .45); if (f === 'breath') { A.br = clamp(A.br + 2, 0, 6); ev.push({ e: 'br', who: from, br: A.br }); } if (f === 'wind') { D.br = Math.max(0, D.br - 2); if (D.wind) { D.wind = 0; ev.push({ e: 'state', who: to, k: 'wind', v: 0 }); } ev.push({ e: 'br', who: to, br: D.br }); } }
     if (body) { if (A.els.includes('shade')) heal(ev, A, from, n * .2); if (A.els.includes('venom') && D.hp > 0 && roll(s) < .3) { D.poison = 3; ev.push({ e: 'state', who: to, k: 'poison', v: 3 }); } if (D.els.includes('storm') && n) hurt(s, ev, from, A.max * .04, 'shock'); }
     if (D.hp <= 0) { D.burn = D.poison = D.stun = D.wind = 0; ev.push({ e: 'faint', who: to }); }
   }
@@ -639,10 +646,10 @@ const Rules = (() => {
   function turn(state, choices) {
     const s = structuredCloneSafe(state), ev = []; if (s.over || s.wait.length) return { state: s, events: ev }; for (const q of s.sides) for (const u of q.team) u.guard = 0; const C = [0, 1].map(i => choices.find(c => c.side === i) || { side: i, slot: 0, do: 'rest' });
     for (const c of C) { const u = at(s, c.side), who = { side: c.side, slot: 0 }; if (c.do === 'run') { if (s.kind === 'wild') { s.over = 'run'; ev.push({ e: 'end', how: 'run' }); return { state: s, events: ev }; } } if (c.do === 'swap' && s.sides[c.side].team[c.index]?.hp > 0 && c.index !== s.sides[c.side].act[0]) { ev.push({ e: 'back', side: c.side, index: s.sides[c.side].act[0] }); put(s, ev, c.side, c.index); } if (c.do === 'move' && c.move === 'guard') { u.guard = 1; u.br = clamp(u.br + 1, 0, 6); ev.push({ e: 'guard', who, br: u.br }); } if (c.do === 'item') { heal(ev, u, who, u.max * .5); u.burn = u.poison = 0; ev.push({ e: 'item', who, id: c.id }); }
-      if (c.do === 'tame' && s.kind === 'wild') { const f = at(s, 1), k = clamp(+c.hits || 0, 0, 3) * (.34 + (1 - f.hp / f.max) * .72) * [1, .82, .6][spOf(f.sp).rare] * (f.st === 5 ? .6 : f.st ? .8 : 1); f.trust = clamp(f.trust + k, 0, 3); ev.push({ e: 'tame', who: { side: 1, slot: 0 }, trust: f.trust, hits: c.hits | 0 }); if (f.trust >= 1.5) { s.over = 'tame'; ev.push({ e: 'end', how: 'tame' }); return { state: s, events: ev }; } } }
+      if (c.do === 'tame' && s.kind === 'wild') { const f = at(s, 1), k = clamp(+c.hits || 0, 0, 3) * (.34 + (1 - f.hp / f.max) * .72) * [1, .82, .6][spOf(f.sp).rare] * (f.st === 5 ? .6 : f.st ? .8 : 1) * (at(s, 0).ch === 'honey' ? 1.3 : 1); f.trust = clamp(f.trust + k, 0, 3); ev.push({ e: 'tame', who: { side: 1, slot: 0 }, trust: f.trust, hits: c.hits | 0 }); if (f.trust >= 1.5) { s.over = 'tame'; ev.push({ e: 'end', how: 'tame' }); return { state: s, events: ev }; } } }
     const order = C.filter(c => c.do === 'move' && c.move !== 'guard').map(c => ({ c, v: at(s, c.side).spd * (.94 + roll(s) * .12) })).sort((a, b) => b.v - a.v);
     for (const { c } of order) { const who = { side: c.side, slot: 0 }, u = at(s, c.side); if (!u || u.hp <= 0) continue; if (u.stun) { u.stun = 0; u.wind = 0; ev.push({ e: 'stunned', who }); continue; } if (c.move === 'wind') { u.wind = 1; ev.push({ e: 'wind', who }); continue; } if (c.move === 'slam') { u.wind = 0; strike(s, ev, who, { ...moveInfo(spOf(u.sp).hit), cost: 0 }, 1); continue; } const m = moveInfo(c.move); strike(s, ev, who, can(u, c.move) ? m : moveInfo(u.moves[0])); if (at(s, 0).hp <= 0 && at(s, 1).hp <= 0) break; }
-    for (const i of [0, 1]) { const u = at(s, i), who = { side: i, slot: 0 }; if (u.hp <= 0) continue; if (u.burn) { u.burn--; hurt(s, ev, who, u.max * .07, 'burn'); } if (u.hp > 0 && u.poison) { u.poison--; hurt(s, ev, who, u.max * .06, 'poison'); } if (u.hp > 0 && u.els.includes('grove') && alive(s, 1 - i)) heal(ev, u, who, u.max * .04); if (u.weak) u.weak--; if (u.blind) u.blind--; }
+    for (const i of [0, 1]) { const u = at(s, i), who = { side: i, slot: 0 }; if (u.hp <= 0) continue; if (u.burn) { u.burn--; hurt(s, ev, who, u.max * .07, 'burn'); } if (u.hp > 0 && u.poison) { u.poison--; hurt(s, ev, who, u.max * .06, 'poison'); } if (u.hp > 0 && u.els.includes('grove') && alive(s, 1 - i)) heal(ev, u, who, u.max * .04); if (u.hp > 0 && u.ch === 'moss' && alive(s, 1 - i)) heal(ev, u, who, u.max * .03); if (u.weak) u.weak--; if (u.blind) u.blind--; }
     s.turn++; finish(s, ev); return { state: s, events: ev };
   }
   function computerChoice(state, side) { // how a wild creature or a rival decides; it sees only what a player would
@@ -914,6 +921,7 @@ async function play(ev) {
     case 'wind': B.msg = `${sideName(u.i)} is winding up. Guard!`; u.aura = 1; u.col = 4; Sound.play('wind'); await tween(.6, k => { u.sy = 1 - .08 * Math.sin(k * Math.PI); Cam.shake = .25; }); u.sy = 1; u.col = null; break; case 'guard': u.br = e.br; ring(u, '#bfe0ff'); B.msg = `${sideName(u.i)} braces.`; Sound.play('block'); await wait(.4); break; case 'br': u.br = e.br; break; case 'item': B.msg = `${sideName(u.i)} eats a honeycake.`; await wait(.5); break;
     case 'faint': B.msg = `${sideName(u.i)} is worn out.`; Sound.play('faint'); u.col = 7; await tween(.7, k => { u.sy = 1 - .55 * k; u.sx = 1 + .15 * k; u.tint = [.1, .06, .16, k * .8]; }); for (let i = 0; i < 16; i++) pop({ x: u.x + (Math.random() - .5), z: u.z + .1, y: Cam.gy + Math.random() * .8, vy: .7 + Math.random(), d: 1, r0: .07, r1: 0, c: hex(EL[u.d.els[0]].lite), glow: 1 }); u.hide = 1; await wait(.35); break;
     case 'back': { const a = B.u[e.side]; await tween(.3, k => { a.ox = (e.side ? 4 : -4) * k; }); break; } case 'send': { const n = B.u[e.side] = view(e.side); B.msg = e.side ? `${B.o.name || 'It'} sends out ${nameOf(n.d)}!` : `Go, ${nameOf(n.d)}!`; if (!e.side) B.hero.col = 6; Sound.play('cry', n.d); await tween(.45, k => { n.ox = (e.side ? 4 : -4) * (1 - k) ** 2; n.oy = Math.sin(k * Math.PI) * .8; }); n.ox = n.oy = 0; B.hero.col = 0; break; }
+    case 'held': pops(u, 'It holds on!', '#ffd86a', 26); Sound.play('chime'); sparkle(u, [1, .8, .4]); await wait(.4); break;
     case 'tame': { const q = e.trust / 1.5; B.trust = q; pops(u, e.hits === 3 ? 'It leans in!' : e.hits ? 'It looks at you' : 'It looks away', '#ffc9d6', 24); if (e.hits) sparkle(u, [1, .6, .7]); await wait(.7); break; } case 'end': B.done(e.how); return; } }
 }
 // ---------- how each strike moves ----------
@@ -963,7 +971,7 @@ async function ending(how) {
   B.busy = 1; const foes = B.s.sides[1].team; if (how === 'run') { B.msg = 'You slip away.'; Sound.play('whoosh'); await tween(.4, k => B.u[0].ox = -4 * k); return; } if (how === 'lose') { B.msg = 'Everyone is worn out.'; await wait(1.2); return; }
   if (how === 'tame') { const f = foes[B.s.sides[1].act[0]], u = B.u[1]; Sound.play('join'); B.msg = `${nameOf(f)} wants to come with you!`; await tween(1.2, k => { u.oy = Math.abs(Math.sin(k * Math.PI * 3)) * .6; if (Math.random() < .4) sparkle(u, [1, .7, .75]); }); const mine = makeMine(f.sp, f.lv, f.st); if (f.moon) mine.moon = f.moon; const c = addCreature(mine); c.hp = Math.max(.3, f.hp / f.max); B.got = c; } else { Sound.play('win'); B.msg = 'You won!'; }
   let xp = 0; for (const f of foes) xp += xpFor(f); if (B.o.boss) xp = Math.round(xp * 1.55); const top = Math.max(...foes.map(f => f.lv)); if (how === 'tame') xp = Math.round(xp * .7); if (B.o.noxp) xp = 0; const used = B.s.sides[0].team, rows = []; B.evo = []; for (const c of S.team) { if (c === B.got) continue; const u = used.find(q => q.uid === c.uid); if (!u) continue; const share = (u.hp <= 0 ? .6 : u.uid === used[B.s.sides[0].act[0]].uid ? 1 : .8) * clamp(1 + .13 * (top - c.lv), .7, 2.4), // the ones left behind catch up
-     g = Math.round(xp * share), row = { c, g, lv0: c.lv, xp0: c.xp }; const max = c.lv >= CAP; if (!max) c.xp += g; while (c.lv < CAP && c.xp >= need(c.lv)) { c.xp -= need(c.lv); c.lv++; } row.lv1 = c.lv; if (grown(c)) B.evo.push(c); rows.push(row); }
+     g = Math.round(xp * share * (c.ch === 'book' ? 1.3 : 1)), row = { c, g, lv0: c.lv, xp0: c.xp }; const max = c.lv >= CAP; if (!max) c.xp += g; while (c.lv < CAP && c.xp >= need(c.lv)) { c.xp -= need(c.lv); c.lv++; } row.lv1 = c.lv; if (grown(c)) B.evo.push(c); rows.push(row); }
   const glow = B.o.noxp || B.o.match ? null : lanternGlow(); let gift = ''; if (B.o.kind === 'wild' && how === 'win' && Math.random() < .4) { S.items.cake++; gift = 'You found a honeycake.'; } await wait(.4); B.end = { rows, gift, glow, t: 0 }; UI.focus = 'endok'; await new Promise(r => B.end.res = r);
 }
 async function evolve(c) { // the change of form
@@ -1020,8 +1028,8 @@ const MAPP = [['wickhollow', .08, .78, '#4d7f35'], ['thistledown', .15, .52, '#8
 const MAPR = { wickhollow: [22.6, 24.4], lowmere: [24, 23], russet: [37.4, 26.4], hoarfell: [13, 27.4], gloamdeep: [27, 32.4], crownstair: [22, 62.6] };
 const MENUS = {
   main() {
-    const seen = Object.keys(S.seen).filter(k => SP[k]).length, n = [['Team', 'team', `${S.team.length} with you`, '#8a5a43'], ['Map', 'map', 'Travel by lantern', '#a8642c'], ['Field book', 'book', `${seen} ${seen === 1 ? 'kind' : 'kinds'} seen`, '#4d7f35'], ['Wren’s pages', 'pages', `${S.pages.length} found`, '#4f6a8c'], ['Things to do', 'jobs', 'Small jobs and secrets', '#8a5a7a'], ['With a friend', 'friend', 'Battle a friend’s team', '#3f7a78'], ['Settings', 'set', 'Picture, sound, fights', '#5a4270']], low = uh < 560, two = low && uw > 540; const f = frame(S.name, two ? 720 : 420, two ? 382 : 602), cw = two ? (f.w - 16) / 2 : f.w, mh = Math.min(72, (f.h - (two ? 0 : 22)) / (two ? 4 : 7));
-    n.forEach((q, i) => button('m' + i, q[0], f.x + (two ? i % 2 : 0) * (cw + 16), f.y + (two ? Math.floor(i / 2) : i) * mh, cw, mh - 9, () => sub(q[1]), { sub: q[2], size: 21, c: q[3] })); const m = Math.floor(S.time / 60); text(`${AREAS[G.hero.map].name || ''}   ${Math.floor(m / 60)} h ${m % 60} min`, two ? f.x + cw + 16 + cw / 2 : f.x + f.w / 2, two ? f.y + mh * 3 + 34 : f.y + f.h - 4, 16, { a: 'center', w: 500, c: C_.dim });
+    const seen = Object.keys(S.seen).filter(k => SP[k]).length, n = [['Team', 'team', `${S.team.length} with you`, '#8a5a43'], ['Map', 'map', 'Travel by lantern', '#a8642c'], ['Field book', 'book', `${seen} ${seen === 1 ? 'kind' : 'kinds'} seen`, '#4d7f35'], ['Basket', 'bag', `${Object.keys(S.charms || {}).reduce((n, k) => n + S.charms[k], 0)} spare charms, ${(S.eggs || []).length} ${(S.eggs || []).length === 1 ? 'egg' : 'eggs'}`, '#a8482a'], ['Wren’s pages', 'pages', `${S.pages.length} found`, '#4f6a8c'], ['Things to do', 'jobs', 'Small jobs and secrets', '#8a5a7a'], ['With a friend', 'friend', 'Battle a friend’s team', '#3f7a78'], ['Settings', 'set', 'Picture, sound, fights', '#5a4270']], low = uh < 560, two = low && uw > 540; const f = frame(S.name, two ? 720 : 420, two ? 396 : 640), cw = two ? (f.w - 16) / 2 : f.w, mh = Math.min(72, (f.h - 22) / (two ? 4 : 8));
+    let id = 0; n.forEach((q, i) => button(q[1] === 'bag' ? 'mbag' : 'm' + id++, q[0], f.x + (two ? i % 2 : 0) * (cw + 16), f.y + (two ? Math.floor(i / 2) : i) * mh, cw, mh - 9, () => sub(q[1]), { sub: q[2], size: 21, c: q[3] })); const m = Math.floor(S.time / 60); text(`${AREAS[G.hero.map].name || ''}   ${Math.floor(m / 60)} h ${m % 60} min`, f.x + f.w / 2, f.y + f.h - 4, 16, { a: 'center', w: 500, c: C_.dim });
   },
   map() { // the road so far. Places with an inn or a warm light can be travelled to
     const low = uh < 560, f = frame('The road', 860, low ? 560 : uw < 520 ? 780 : 620), M = f, H = f.h - 58, tall = f.w < 480, at = q => tall ? [f.x + q[2] * f.w, f.y + (1 - q[1]) * H] : [f.x + q[1] * f.w, f.y + q[2] * H], far = Math.max(0, ...MAPP.map((q, i) => S.flags['v_' + q[0]] || q[0] === G.hero.map ? i : 0)); U.save(); U.beginPath(); U.rect(f.x, f.y, f.w, H); U.clip(); U.fillStyle = '#d9bf8e'; U.fillRect(f.x, f.y, f.w, H);
@@ -1038,7 +1046,7 @@ const MENUS = {
     const sy = f.y + (low ? 176 : 162); [['Health', q.hp], ['Attack', q.atk], ['Defence', q.def], ['Speed', q.spd]].forEach(([n, v], i) => { const X = f.x + 6 + (i % 2) * (wL / 2), Y = sy + Math.floor(i / 2) * 30; text(n, X, Y, 17, { w: 500, c: C_.dim }); text(String(v), X + 84, Y, 19, { w: 800 }); });
     let y = low ? f.y + 22 : sy + 62; const nx = low ? 156 : 180, step_ = low ? 26 : 28; for (const id of c.moves) { const m = moveInfo(id); if (m.el) seal(m.el, X2 + 16, y - 5, 10); else ICO.strike(X2 + 16, y - 5); text(m.name, X2 + 36, y, low ? 17 : 18, { w: 800, max: nx - 42 }); text(m.note || (m.cost < 0 ? 'Builds 1 breath' : `Uses ${m.cost} breath`), X2 + nx, y, 16, { w: 500, c: C_.dim, max: w2 - nx - 4 }); y += step_; }
     const E = EL[s.els[0]]; text(E.trait, X2 + 36, y, low ? 17 : 18, { w: 800, c: C_.gold }); text(E.tnote, X2 + nx, y, 16, { w: 500, c: C_.dim, max: w2 - nx - 4 }); y += step_; text(`Strong against ${E.beats.map(b => EL[b].name).join(' and ') || 'nothing, weak to nothing'}`, X2 + 36, y, 16, { w: 500, c: C_.dim, max: w2 - 40 }); if (c.st === 3) text(`Inside: ${c.parts.map(nameOf).join(' and ')}`, X2 + 36, y + 24, 16, { w: 500, c: C_.gold, max: w2 - 40 }); if (nextGrow(c)) text(c.lv >= nextGrow(c) ? 'Will change form after its next battle' : `Changes form at level ${nextGrow(c)}`, X2 + 36, y + 24, 16, { w: 500, c: C_.dim });
-    const T = S.team, i = T.indexOf(c), B_ = [], n = S.items.seed || 0; // the buttons along the bottom
+    const T = S.team, i = T.indexOf(c), B_ = [], n = S.items.seed || 0; if (S.bag || c.ch) B_.push(['charm', c.ch ? CHARM[c.ch].name : 'Charm', () => sub('charm', { c }), { c: '#a8482a' }]); const sk = wrap(`On the road, it ${skillWords(c)}.`, w2 - 40, 16); sk.forEach((l, i) => text(l, X2 + 36, y + (nextGrow(c) || c.st === 3 ? 48 : 24) + i * 19, 16, { w: 500, c: C_.gold })); // the buttons along the bottom
     if (i > 0) B_.push(['lead', 'Lead the team', () => { T.splice(i, 1); T.unshift(c); closeMenu(); }, { c: '#8a5a43' }]); if (camp && i >= 0) B_.push(['rest', 'Rest by the tree', () => { if (T.length > 1) { T.splice(i, 1); S.camp.push(c); closeMenu(); } }, { off: T.length < 2 }]); if (camp && i < 0) B_.push(['join', T.length < MAXTEAM ? 'Bring along' : 'Team is full', () => { S.camp.splice(S.camp.indexOf(c), 1); T.push(c); closeMenu(); }, { off: T.length >= MAXTEAM, c: '#4d7f35' }]);
     if (S.flags.merge && full(c) && i >= 0 && [...S.team, ...S.camp].some(q => canMerge(c, q))) B_.push(['merge', 'Merge', () => sub('merge', { c }), { c: '#7a3a6a', pulse: 1 }]); if (c.st === 3) B_.push(['part', 'Let them part', () => { partTwo(c); closeMenu(); }, { c: '#4f6a8c' }]); if (n && c.lv < CAP) B_.push(['seed', `Kindle seed (${n})`, () => feedSeed(c), { c: '#a8642c' }]);
     const per = low ? Math.max(1, B_.length) : 2, rows = Math.ceil(B_.length / per); B_.forEach(([id, l, fn, o], k) => { const row = Math.floor(k / per), inRow = Math.min(per, B_.length - row * per), w = (f.w - 10 * (inRow - 1)) / inRow; button(id, l, f.x + (k - row * per) * (w + 10), f.y + f.h - (rows - row) * 54 + 6, w, 46, fn, { size: 18, ...o }); });
@@ -1051,6 +1059,7 @@ const MENUS = {
     if (!s.elder) for (let m = 1; m < COATS.length; m++) coatMark(f.x + 16 + (m - 1) * 27, f.y + 250, 9, m, !(v & coatBit(m)));
     if (!s.elder && (low || f.w > 460 || !own.length)) text(own.length ? `${own.length} of 5 colours` : 'Five colours to find', f.x + 152, f.y + 256, 16, { w: 500, c: C_.dim, max: W - 156 });
     let y = low ? f.y + 26 : f.y + 292; s.els.forEach(e => { seal(e, X2 + 16, y - 6, 12); text(`${EL[e].name}. ${EL[e].trait}`, X2 + 36, y, 17, { w: 800 }); y += 23; wrap(EL[e].tnote, w2 - 40, 16).forEach(l => { text(l, X2 + 36, y, 16, { w: 500, c: C_.dim }); y += 20; }); y += 6; }); wrap(s.about, w2 - 8, 17).forEach(l => { text(l, X2 + 4, y + 6, 17, { w: 500, c: C_.dim }); y += 22; });
+    wrap(`On the road, it ${skillWords({ sp: s.id })}.`, w2 - 8, 17).forEach(l => { text(l, X2 + 4, y + 8, 17, { w: 500, c: C_.dim }); y += 22; });
     if (!s.elder && !low) { const t = ['', 'It only grows once, and it’s very strong.', 'It grows twice.', 'It grows three times. The last form has a breath of its own.'][s.grow.length]; wrap(t, w2 - 8, 17).forEach(l => { text(l, X2 + 4, y + 8, 17, { w: 500, c: C_.gold }); y += 22; }); }
     if (own.length) button('moon', coat ? COATS[coat].n : 'Show its colours', low ? X2 : f.x + f.w - 180, low ? f.y + f.h - 46 : f.y + 236, low ? w2 : 180, 40, () => { const q = [0, ...own]; G.menu.coat = q[(q.indexOf(coat) + 1) % q.length]; Sound.play('chime'); }, { size: 17, c: '#4f6a9c' });
   },
@@ -2739,6 +2748,484 @@ const later_ = []; function setTimeout_(fn) { later_.push(fn); } // notices wait
 { const h0 = hud; hud = dt => { if (G.mode === 'walk' && !G.menu && G.hero) { const p = G.place; for (const w of G.wild) { const v = S.seen[w.sp] || 0, d = dist(w, G.hero); if (v & ~1 && !(w.moon && !(v & coatBit(w.moon))) || d > 8 || w.bub) continue; const q = project(w.x, p.y(w.x, w.y) + [1.35, 1.9, 2.6][w.st], w.y); if (q[0] < 0 || q[0] > 1 || q[1] < 0 || q[1] > 1) continue; U.globalAlpha = clamp((8 - d) / 2) * .95; if (w.moon) coatMark(q[0] * uw, q[1] * uh + Math.sin(UI.t * 3 + w.x) * 3, 9, w.moon); else { const x = q[0] * uw, y = q[1] * uh + Math.sin(UI.t * 3 + w.x) * 3; U.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3.4 : 8; U.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } U.closePath(); U.lineWidth = 3; U.strokeStyle = C_.ink; U.stroke(); U.fillStyle = C_.gold; U.fill(); } U.globalAlpha = 1; } } h0(dt); }; }
 { const i = JOBS.findIndex(j => j[1] === 'Moonlit friends'), n = () => { let k = 0; for (const id in S.seen) for (let m = 1; m < 6; m++) if (S.seen[id] & coatBit(m)) k++; return k; }; JOBS[i] = [f => f.partner, 'Special colours', () => 'Moonlit, dawnlit, dusky, snowy and golden. Each colour that’s new to your book is worth two honeycakes.', () => [n(), FAMILIES * 5]]; JOBS.splice(i, 0, [f => f.partner, 'Lantern glow', f => (f.glow || 0) >= GLOW ? 'It’s full! Somebody special is out in the grass.' : 'Every battle that you win adds a light. Ten lights bring out somebody in a special colour.', f => [Math.min(GLOW, f.glow || 0), GLOW]]);
   const b = JOBS.findIndex(j => j[1] === 'Field book'); JOBS.splice(b + 1, 0, [f => f.partner, 'Every form', () => 'Some grow once, some twice and some three times. A full page is worth a kindle seed.', () => { const L = Object.keys(GROW); return [L.filter(id => pageFull(S.seen[id] || 0)(id)).length, L.length]; }]); }
+
+// ---------- What each place holds, besides its story: hidden spots, nests, things to gather, spots for two, campfires and landing places ----------
+// Plain numbers, in steps, like everything else on a map. An id (d0, i1, …) never changes once released, because saves remember it. Add new ones at the end of a list. README.md says what each part means
+const PLACES = {
+  wickhollow: {
+    door: [
+      { id: 'd0', how: 'burn', x: 3.5, y: 9, r: 1.6, at: [5.09, 10.59], gift: 'b2x3 cake2' },
+      { id: 'd1', how: 'push', x: 3, y: 28.5, r: 1.6, at: [5.08, 29.89], gift: 'p:honey' }
+    ],
+    land: [21, 30.5],
+    camp: [20, 5],
+    two: [
+      { id: 't0', how: 'plates', x: 3.5, y: 35, r: 1.6, at: [5.37, 36.25], gift: 'egg:cindle:2', plates: [[7.87, 36.25], [9.870000000000001, 36.25]] }
+    ],
+    nest: { at: [33.13, 35.63], sp: ['cluckle', 'mosskit', 'cairnip', 'bumblit'] },
+    pick: [['b0', 21.63, 3.63], ['b0', 38.13, 3.88], ['b2', 18.13, 15.38], ['o0', 11.63, 3.63], ['b0', 25.38, 15.38]],
+  },
+  thistledown: {
+    door: [
+      { id: 'd0', how: 'push', x: 34, y: 22, r: 2.6, at: [33.32, 25.43], gift: 'p:moss' },
+      { id: 'd1', how: 'burn', x: 3.5, y: 4, r: 2.2, at: [5.36, 6.79], gift: 'seed1 b0x3' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'lift', x: 29.4, y: 19.6, at: [28.01, 17.71], to: [29.63, 18.38], gift: 'o1x3 cake1' }
+    ],
+    land: [19, 22],
+    camp: [15, 34],
+    two: [
+      { id: 't0', how: 'hold', x: 3, y: 39.5, r: 1.6, at: [4.25, 41.37], gift: 'egg:flickhare:3', plates: [[6.25, 42.87]] }
+    ],
+    nest: { at: [32.88, 55.13] },
+    pick: [['b0', 25.13, 3.38], ['b0', 8.38, 20.38], ['b1', 26.88, 39.63], ['o0', 22.38, 49.63], ['b2', 15.38, 2.63], ['b0', 29.13, 31.88]],
+  },
+  lowmere: {
+    isle: [
+      { id: 'i0', how: 'swim', x: 18.5, y: 31, r: 1.8, at: [18.5, 33.8], gift: 'p:breath' },
+      { id: 'i1', how: 'swim', x: 34.5, y: 3.5, r: 1.8, at: [35.67, 6.32], gift: 'o1x4' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'glide', x: 4.1, y: 7.9, at: [10.63, 7.38], to: [6.88, 7.38], gift: 'seed1' }
+    ],
+    land: [25, 36.5],
+    camp: [29.5, 35.5],
+    two: [
+      { id: 't0', how: 'signs', at: [3, 37.5], gift: 'egg:frillkin:2', plates: [[2.5, 39.5], [1.5, 36.5], [7, 39], [5.5, 37.5]] }
+    ],
+    nest: { at: [45.88, 33.88], sp: ['frillkin', 'pebblot', 'stiltern'] },
+    pick: [['b1', 26.38, 1.88], ['b1', 42.88, 9.88], ['o1', 37.38, 33.88], ['b0', 14.13, 33.88]],
+  },
+  mirewalk: {
+    isle: [
+      { id: 'i0', how: 'swim', x: 12.5, y: 16, r: 1.8, at: [12.5, 18.8], gift: 'p:clover' },
+      { id: 'i1', how: 'swim', x: 25.5, y: 27.5, r: 1.8, at: [25.5, 24.7], gift: 'o1x3 b1x3' },
+      { id: 'i2', how: 'swim', x: 34, y: 15.5, r: 1.8, at: [34, 18.3], gift: 'seed1' }
+    ],
+    land: [22.5, 63.5],
+    stash: [
+      { id: 's0', how: 'melt', at: [26.88, 44.88], gift: 'b2x4 cake2' }
+    ],
+    camp: [36, 34],
+    two: [
+      { id: 't0', how: 'plates', at: [28.5, 64.5], gift: 'egg:wispkit:3', plates: [[26.5, 65.5], [30.5, 66]] }
+    ],
+    nest: { at: [23.38, 2.13] },
+    pick: [['b1', 15.63, 4.63], ['b1', 17.63, 63.63], ['b1', 30.38, 2.13], ['o1', 19.13, 2.13], ['b2', 27.63, 5.13]],
+  },
+  russet: {
+    door: [
+      { id: 'd0', how: 'burn', x: 14, y: 42, r: 2.6, at: [17.43, 42.68], gift: 'p:book' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'lift', x: 9.9, y: 37.6, at: [4.63, 30.63], to: [4.63, 32.88], gift: 'o0x4 b2x2' }
+    ],
+    land: [10, 21.5],
+    stash: [
+      { id: 's0', how: 'push', at: [37.88, 12.88], gift: 'seed1' }
+    ],
+    camp: [31.5, 18.5],
+    two: [
+      { id: 't0', how: 'signs', at: [5, 5], gift: 'egg:cluckle:5', plates: [[4.5, 7], [4.5, 9], [6.5, 8], [8, 6.5]] }
+    ],
+    nest: { at: [46.88, 41.88], sp: ['gourdling', 'cluckle', 'strawling', 'glowbit'] },
+    pick: [['b2', 50.63, 24.13], ['b2', 23.13, 4.63], ['o0', 48.63, 2.38], ['b0', 22.88, 29.38], ['o0', 36.63, 31.38]],
+  },
+  longacre: {
+    door: [
+      { id: 'd0', how: 'push', x: 42, y: 28.5, r: 2.6, at: [39.3, 30.31], gift: 'p:ember' },
+      { id: 'd1', how: 'burn', x: 4.5, y: 41.5, r: 2.6, at: [6.8, 43.8], gift: 'b2x5' },
+      { id: 'd2', how: 'spark', x: 44, y: 48, r: 2.6, at: [42.85, 50.77], gift: 'seed1 o0x3' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'lift', x: 41.6, y: 24.4, at: [39.14, 26.36], to: [40.38, 25.13], gift: 'cake3' }
+    ],
+    land: [23.5, 16.5],
+    camp: [33.5, 29],
+    two: [
+      { id: 't0', how: 'hold', x: 4, y: 49.5, r: 2.2, at: [4.56, 52.3], gift: 'egg:tinnip:2', plates: [[5.56, 55.3]] }
+    ],
+    nest: { at: [9.13, 21.63] },
+    pick: [['b2', 29.13, 67.38], ['b2', 24.63, 49.63], ['o0', 27.63, 2.38], ['o0', 14.38, 67.38], ['b0', 43.38, 66.13], ['b1', 43.38, 7.88]],
+  },
+  winterstair: {
+    door: [
+      { id: 'd0', how: 'burn', x: 4, y: 21.5, r: 2.2, at: [5.09, 24.13], gift: 'p:bell' },
+      { id: 'd1', how: 'push', x: 39, y: 46.5, r: 1.6, at: [37.34, 47.61], gift: 'o1x5' },
+      { id: 'd2', how: 'see', x: 3, y: 37.5, r: 1.6, at: [5.08, 38.89], gift: 'o2x2 seed1' }
+    ],
+    land: [19, 17],
+    camp: [22.5, 34],
+    two: [
+      { id: 't0', how: 'plates', x: 3, y: 13.5, r: 1.6, at: [5.08, 14.89], gift: 'egg:snowlet:2', plates: [[7.58, 19.89], [8.58, 16.89]] }
+    ],
+    nest: { at: [32.38, 2.38] },
+    pick: [['o1', 36.13, 18.88], ['o1', 15.88, 2.38], ['b1', 7.38, 53.63], ['o1', 36.13, 34.38], ['b1', 23.38, 46.38]],
+  },
+  hoarfell: {
+    land: [37, 12.5],
+    stash: [
+      { id: 's0', how: 'burn', at: [38.38, 18.38], gift: 'p:glow' },
+      { id: 's1', how: 'push', at: [18.38, 18.38], gift: 'o1x5' },
+      { id: 's2', how: 'see', at: [51.63, 34.88], gift: 'o2x2' }
+    ],
+    camp: [38.5, 25.5],
+    two: [
+      { id: 't0', how: 'signs', at: [51.5, 45.5], gift: 'egg:orbitty:4', plates: [[48.5, 46.5], [50, 44.5], [52.5, 44], [51, 42.5]] }
+    ],
+    nest: { at: [6.63, 1.38], sp: ['snowlet', 'flipkin', 'flurret', 'glimjel'] },
+    pick: [['o1', 22.88, 40.88], ['o1', 50.13, 1.38], ['o2', 4.88, 34.88], ['b1', 32.63, 1.88]],
+  },
+  deepstair: {
+    door: [
+      { id: 'd0', how: 'push', x: 35, y: 11.5, r: 2.6, at: [33.85, 14.27], gift: 'o2x3' },
+      { id: 'd1', how: 'see', x: 5.5, y: 11, r: 2.6, at: [5.5, 14.25], gift: 'p:kindred' },
+      { id: 'd2', how: 'melt', x: 38, y: 52.5, r: 2.6, at: [35.09, 54.44], gift: 'seed1 o0x4' }
+    ],
+    isle: [
+      { id: 'i0', how: 'swim', x: 29.5, y: 22.5, r: 1.8, at: [29.5, 25.3], gift: 'cake3' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'lift', x: 4.1, y: 38.6, at: [5.99, 32.29], to: [4.38, 31.63], gift: 'o1x5' }
+    ],
+    camp: [20.5, 34],
+    two: [
+      { id: 't0', how: 'hold', x: 4.5, y: 50.5, r: 2.6, at: [7.41, 52.44], gift: 'egg:grubble:3', plates: [[10.41, 51.94]] }
+    ],
+    nest: { at: [18.38, 4.38] },
+    pick: [['o0', 31.63, 37.88], ['o1', 23.13, 44.38], ['o2', 23.88, 14.63], ['o1', 29.38, 4.38], ['b1', 13.88, 40.38], ['o0', 11.13, 3.88]],
+  },
+  gloamdeep: {
+    door: [
+      { id: 'd0', how: 'melt', x: 3.5, y: 21.5, r: 2.2, at: [5.34, 23.34], gift: 'p:two' },
+      { id: 'd1', how: 'spark', x: 50.5, y: 36.5, r: 1.9, at: [48.59, 37.78], gift: 'seed2' }
+    ],
+    isle: [
+      { id: 'i0', how: 'swim', x: 34, y: 12.5, r: 1.2, at: [36.95, 12.5], gift: 'o2x3' }
+    ],
+    ledge: [
+      { id: 'l0', how: 'lift', x: 49.6, y: 12.1, at: [37.86, 5.36], to: [36.63, 4.13], gift: 'o1x5 cake2' }
+    ],
+    camp: [21.5, 23.5],
+    two: [
+      { id: 't0', how: 'plates', x: 3.5, y: 36.5, r: 2.2, at: [5.34, 38.34], gift: 'egg:duskmote:0', plates: [[6.34, 40.84], [8.34, 40.84]] }
+    ],
+    nest: { at: [13.38, 5.38], sp: ['gloamoth', 'dinglet', 'barbet', 'puddlet'] },
+    pick: [['o2', 43.13, 20.38], ['o1', 47.13, 5.88], ['b1', 11.38, 20.38], ['o1', 7.38, 6.38]],
+  },
+  crownstair: {
+    isle: [
+      { id: 'i0', how: 'glide', x: 41, y: 38, r: 1.8, at: [38.2, 38], gift: 'o2x4' },
+      { id: 'i1', how: 'glide', x: 10.5, y: 35.5, r: 1.8, at: [10.5, 38.3], gift: 'seed2' },
+      { id: 'i2', how: 'glide', x: 29, y: 47, r: 1.8, at: [29, 44.2], gift: 'b2x5' }
+    ],
+    land: [32, 40.5],
+    stash: [
+      { id: 's0', how: 'spark', at: [19.88, 4.88], gift: 'o2x3' }
+    ],
+    camp: [18, 24.5],
+    two: [
+      { id: 't0', how: 'plates', at: [21, 67], gift: 'egg:nimbud:5', plates: [[19, 67.5], [23, 68]] }
+    ],
+    nest: { at: [15.63, 50.88] },
+    pick: [['o2', 30.63, 24.38], ['b2', 25.88, 14.63], ['o2', 23.88, 58.88], ['b1', 6.88, 50.88]],
+  },
+  crown: {
+    ledge: [
+      { id: 'l0', how: 'glide', x: 9.9, y: 22.1, at: [14.74, 11.79], to: [13.13, 11.13], gift: 'seed2' }
+    ],
+    land: [18, 13],
+    camp: [25, 32],
+    pick: [['o2', 31.38, 11.88], ['b2', 10.63, 24.88]],
+  },
+  glasshouse: {
+    isle: [
+      { id: 'i0', how: 'swim', x: 21, y: 26, r: 1.8, at: [21, 23.2], gift: 'seed1 b2x4' }
+    ],
+    stash: [
+      { id: 's0', how: 'burn', at: [8.88, 3.88], gift: 'cake3' }
+    ],
+    camp: [14, 19],
+    two: [
+      { id: 't0', how: 'signs', at: [31.5, 5.5], gift: 'egg:sprigget:3', plates: [[28.5, 6.5], [30.5, 8.5], [32.5, 8.5], [35, 7]] }
+    ],
+    nest: { at: [31.38, 41.38] },
+    pick: [['b0', 6.63, 41.38], ['b1', 33.88, 21.88], ['b2', 1.13, 12.38], ['b0', 18.88, 3.88], ['b2', 6.13, 23.38]],
+  },
+  windward: {
+    isle: [
+      { id: 'i0', how: 'swim', x: 26.5, y: 43, r: 1.8, at: [26.5, 40.2], gift: 'seed1 o1x3' },
+      { id: 'i1', how: 'swim', x: 7, y: 24.5, r: 1.8, at: [7, 21.7], gift: 'cake3' }
+    ],
+    land: [27, 22.5],
+    stash: [
+      { id: 's0', how: 'push', at: [18.63, 1.88], gift: 'o1x5' },
+      { id: 's1', how: 'spark', at: [30.13, 20.38], gift: 'b1x5' }
+    ],
+    camp: [31.5, 24.5],
+    two: [
+      { id: 't0', how: 'plates', at: [40.5, 38.5], gift: 'egg:brinelet:2', plates: [[38.5, 40], [42.5, 39.5]] }
+    ],
+    nest: { at: [46.88, 1.88] },
+    pick: [['o1', 50.88, 20.38], ['b1', 31.38, 1.88], ['o0', 25.63, 13.38], ['b1', 39.38, 10.88], ['b2', 3.13, 17.13]],
+  },
+  kiln: {
+    isle: [
+      { id: 'i0', how: 'glide', x: 40.5, y: 24.5, r: 1.2, at: [39.56, 26.76], gift: 'seed1 o0x4' },
+      { id: 'i1', how: 'glide', x: 31.5, y: 33.5, r: 1.2, at: [32.44, 35.76], gift: 'o0x6' }
+    ],
+    stash: [
+      { id: 's0', how: 'melt', at: [5.13, 3.38], gift: 'o2x2 cake2' }
+    ],
+    camp: [18, 20.5],
+    two: [
+      { id: 't0', how: 'plates', at: [38, 6], gift: 'egg:coalkin:3', plates: [[36, 8.5], [40, 6]] }
+    ],
+    nest: { at: [3.63, 25.88] },
+    pick: [['o0', 17.88, 3.38], ['o0', 7.88, 14.88], ['o0', 27.63, 25.63], ['o2', 24.88, 42.88], ['b2', 27.88, 3.38]],
+  },
+  fair: {
+    land: [26.5, 14],
+    stash: [
+      { id: 's0', how: 'spark', at: [36.88, 1.88], gift: 'cake4' },
+      { id: 's1', how: 'push', at: [29.63, 37.13], gift: 'b2x5' }
+    ],
+    camp: [28, 28.5],
+    two: [
+      { id: 't0', how: 'signs', at: [42, 40.5], gift: 'egg:glimjel:3', plates: [[39, 41.5], [40.5, 39.5], [38.5, 39.5], [38.5, 37.5]] }
+    ],
+    pick: [['b0', 16.88, 1.88], ['b2', 7.13, 35.88], ['b1', 3.13, 1.88]],
+  },
+  ebb: {
+    door: [
+      { id: 'd0', how: 'see', x: 25.5, y: 37.5, r: 1.9, at: [23.7, 39.3], gift: 'o2x4' },
+      { id: 'd1', how: 'push', x: 12, y: 54, r: 1.9, at: [14.33, 55.56], gift: 'seed2' },
+      { id: 'd2', how: 'burn', x: 43, y: 22.5, r: 1.6, at: [41.13, 23.75], gift: 'o1x6' }
+    ],
+    isle: [
+      { id: 'i0', how: 'swim', x: 31.5, y: 8.5, r: 1.8, at: [31.5, 11.3], gift: 'o2x3 cake2' },
+      { id: 'i1', how: 'swim', x: 38.5, y: 36, r: 1.8, at: [35.51, 35.41], gift: 'seed1' }
+    ],
+    land: [13, 35],
+    camp: [25, 31],
+    two: [
+      { id: 't0', how: 'hold', x: 33.5, y: 57.5, r: 1.9, at: [31.59, 58.78], gift: 'egg:flipkin:3', plates: [[29.09, 59.78]] }
+    ],
+    nest: { at: [9.13, 1.63] },
+    pick: [['o1', 17.38, 13.63], ['o2', 41.88, 1.63], ['b1', 12.63, 30.38], ['o1', 26.13, 1.63], ['b1', 5.13, 10.63]],
+  },
+  moonhouse: {
+    isle: [
+      { id: 'i0', how: 'glide', x: 12.5, y: 5, r: 1.8, at: [12.5, 7.8], gift: 'seed2' }
+    ],
+    land: [24, 18.5],
+    camp: [18.5, 12.5],
+    pick: [['o2', 14.63, 23.63], ['b1', 27.88, 18.63]],
+  },
+  highwood: {
+    isle: [
+      { id: 'i0', how: 'glide', x: 20, y: 32, r: 1.8, at: [20, 29.2], gift: 'seed1 b1x4' },
+      { id: 'i1', how: 'glide', x: 40, y: 33.5, r: 1.8, at: [40, 30.7], gift: 'egg:figlet:2' }
+    ],
+    land: [24.5, 21.5],
+    stash: [
+      { id: 's0', how: 'burn', at: [6.63, 13.13], gift: 'b0x6' }
+    ],
+    camp: [23.5, 20.5],
+    nest: { at: [22.63, 7.88], sp: ['skimlet', 'figlet', 'cindle', 'hushowl'] },
+    pick: [['b0', 14.38, 12.63], ['b1', 30.88, 25.13], ['b2', 18.63, 23.13]],
+  },
+  underleaf: {
+    door: [
+      { id: 'd0', how: 'melt', x: 25, y: 40, r: 2.2, at: [23.42, 42.37], gift: 'seed1 b0x4' },
+      { id: 'd1', how: 'push', x: 42.5, y: 37.5, r: 1.6, at: [40.63, 38.75], gift: 'o0x5' },
+      { id: 'd2', how: 'see', x: 3, y: 17, r: 1.6, at: [3.96, 19.31], gift: 'o2x2' }
+    ],
+    isle: [
+      { id: 'i0', how: 'swim', x: 6.5, y: 25, r: 1.2, at: [5.14, 22.96], gift: 'cake3' }
+    ],
+    camp: [22, 24],
+    two: [
+      { id: 't0', how: 'hold', x: 43, y: 8.5, r: 1.6, at: [41.13, 9.75], gift: 'egg:dawdlet:2', plates: [[41.13, 12.75]] }
+    ],
+    nest: { at: [16.88, 1.88] },
+    pick: [['b0', 5.63, 55.38], ['b0', 5.63, 39.63], ['b1', 30.38, 1.88], ['o0', 35.38, 51.63], ['b2', 5.63, 1.88]],
+  },
+  mendery: {
+    door: [
+      { id: 'd0', how: 'melt', x: 12, y: 6.5, r: 2.6, at: [10.85, 9.27], gift: 'o0x5' },
+      { id: 'd1', how: 'spark', x: 34, y: 6.5, r: 2.6, at: [34, 9.75], gift: 'seed1 o1x3' }
+    ],
+    land: [24.5, 12],
+    camp: [20.5, 20],
+    two: [
+      { id: 't0', how: 'signs', x: 5.5, y: 6.5, r: 2.6, at: [5.5, 9.75], gift: 'egg:thimblet:3', plates: [[4.5, 12.25], [5, 14.25], [7, 14.25], [9, 14.25]] }
+    ],
+    nest: { at: [7.38, 37.38], sp: ['windlet', 'scrumble', 'thimblet', 'winklet'] },
+    pick: [['o0', 40.13, 32.88], ['b0', 33.88, 23.38], ['o1', 25.88, 29.63], ['b2', 20.13, 11.38]],
+  },
+  tangle: {
+    land: [21.5, 11.5],
+    stash: [
+      { id: 's0', how: 'melt', at: [39.38, 9.38], gift: 'o0x4 b2x2' },
+      { id: 's1', how: 'burn', at: [13.88, 28.88], gift: 'seed1' },
+      { id: 's2', how: 'push', at: [9.88, 54.88], gift: 'o2x3' }
+    ],
+    camp: [27, 26.5],
+    two: [
+      { id: 't0', how: 'plates', at: [40.5, 5], gift: 'egg:winklet:4', plates: [[38, 7], [42, 4]] }
+    ],
+    nest: { at: [7.88, 2.88] },
+    pick: [['b0', 33.13, 51.38], ['o0', 40.13, 38.38], ['b2', 17.13, 15.38], ['o1', 5.38, 41.38], ['b1', 5.13, 17.88]],
+  },
+  drizzle: {
+    land: [16.5, 5],
+    stash: [
+      { id: 's0', how: 'spark', at: [24.13, 26.63], gift: 'b1x6' },
+      { id: 's1', how: 'push', at: [34.63, 2.13], gift: 'seed1' },
+      { id: 's2', how: 'see', at: [6.38, 2.13], gift: 'o1x4' }
+    ],
+    camp: [22.5, 17],
+    two: [
+      { id: 't0', how: 'signs', at: [3.5, 6], gift: 'egg:dribblet:4', plates: [[3, 8], [2.5, 10], [5, 9], [6.5, 7.5]] }
+    ],
+    nest: { at: [34.38, 39.63] },
+    pick: [['b1', 1.38, 23.38], ['b1', 21.88, 2.13], ['o1', 13.88, 29.38], ['b1', 34.88, 11.38]],
+  },
+};
+
+// ---------- Hidden places, nests, gathering and spots for two. PLACES in spots-data.js says where they are; this file says what they do ----------
+// What a creature can do on the road goes by its types, so ordinary friends are useful, and a merged one can do both
+const KIND = {
+  burn: { els: ['ember'], pic: 0, verb: 'Thorns', can: 'burns thorns away', look: 'Thorns, as thick as your arm. There’s something behind them. Somebody warm could clear these.', ask: n => `Ask ${n} to burn them`, did: n => `${n} breathes out, very carefully. The thorns go up like paper.`, c: [1, .55, .2] },
+  push: { els: ['stone', 'iron'], pic: 1, verb: 'Boulder', can: 'pushes boulders', look: 'It’s a boulder, and it isn’t here by accident. Somebody made of stone or iron could shift it.', ask: n => `Ask ${n} to push`, did: n => `${n} leans on it. For a moment nothing happens. Then everything does.`, c: [.75, .7, .65] },
+  see: { els: ['star', 'shade'], pic: 3, verb: 'Mist', can: 'sees through mist', look: 'The mist’s so thick that it looks like a wall. Star and shade creatures aren’t fooled by walls like that.', ask: n => `Ask ${n} to look`, did: n => `${n} looks at the mist for a while. The mist gets embarrassed, and leaves.`, c: [.7, .55, 1] },
+  spark: { els: ['storm'], pic: 4, verb: 'Gate', can: 'wakes old gates', look: 'An old gate. The lamps on the posts are dead. It wants a spark, and not a small one.', ask: n => `Ask ${n} for a spark`, did: n => `${n} touches the lock with one hair. BANG. The gate remembers what it’s for.`, c: [1, .9, .35] },
+  melt: { els: ['venom'], pic: 6, verb: 'Bars', can: 'melts rusty bars', look: 'Iron bars, more rust than iron. Something nasty in a small bottle would finish them off. Or a venom creature.', ask: n => `Ask ${n} to melt them`, did: n => `${n} drools on the bars, politely. They hiss, and then they aren’t bars.`, c: [.75, .95, .3] },
+  swim: { els: ['tide', 'frost'], verb: 'Swim', far: 1, can: 'carries you over water', look: 'It’s too deep to wade. A tide creature could swim you across. A frost one would only have to walk.', ask: n => `Cross with ${n}` },
+  glide: { els: ['gale'], fly: 1, verb: 'Glide', far: 1, can: 'glides over gaps', look: 'It’s a long way down, and there’s something over there. Anybody who flies could take you.', ask: n => `Fly over with ${n}` },
+  lift: { els: ['grove', 'gale'], fly: 1, verb: 'Climb', far: 1, can: 'gets you up ledges', look: 'There’s a ledge up there, and no way to climb it. A grove creature could grow you a ladder. Somebody with wings wouldn’t need one.', ask: n => `Go up with ${n}` },
+};
+const skills = c => { const s = spOf(c.sp); return Object.keys(KIND).filter(k => KIND[k].els.some(e => s.els.includes(e)) || KIND[k].fly && s.fly); };
+const skillWords = c => { const L = skills(c).map(k => KIND[k].can); return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0] || ''; };
+const helper = how => S.team.find(c => c.hp > 0 && skills(c).includes(how)), keyOf = (map, q) => `${map}.${q.id}`, opened = (map, q) => S?.open?.[keyOf(map, q)] || 0;
+const HIDDEN = Object.entries(PLACES).flatMap(([map, o]) => ['door', 'isle', 'ledge', 'stash'].flatMap(k => (o[k] || []).map(q => [map, q, k]))), FORTWO = Object.entries(PLACES).flatMap(([map, o]) => (o.two || []).map(q => [map, q]));
+const winsNow = () => S?.flags.glowall || 0; // berries grow back, and nests fill up, after a few more battles
+// ---------- room for them in the ground ----------
+const SKIP = ['tree', 'pine', 'bush', 'rock', 'willow', 'bigcap', 'shrooms', 'plant', 'crystal', 'columns', 'snowman', 'pumpkin', 'hay', 'bale'];
+const TALL = { tree: 1, pine: 1, willow: 1, bigcap: 1 }, inFront = (P, x, z) => P.some(([a, b]) => Math.abs(x - a) < 1.55 && z > b - .1 && z < b + 3.9);
+for (const n of SKIP) { const f = Prop[n]; if (f) Prop[n] = (p, x, z, ...a) => { const cut_ = p.clearing?.some(c => c(x, z, .45)), low = !cut_ && TALL[n] && p.sights && inFront(p.sights, x, z); if (!cut_ && !low) return f(p, x, z, ...a); const m = p.m, L = p.lights.length; p.m = new Mesh(); try { return f(p, x, z, ...a); } finally { p.m = m; p.lights.length = L; if (low) Prop.bush(p, x, z, { kind: a[0]?.snow ? 'snowbush' : hash(x, z) < .5 ? 'bush1' : 'bush2', s: 1.15, solid: 0 }); } }; } // what would have stood in the way still takes its turn, so that nothing else on the map moves. A tree that would hide one of them from you is a bush instead, and just as hard to walk through
+const ground_ = q => { const [ax, az] = q.at, dx = ax - q.x, dz = az - q.y, l = dx * dx + dz * dz || 1; return (x, z, more = 0) => { if (Math.hypot(x - q.x, z - q.y) < q.r + more) return true; const t = clamp(((x - q.x) * dx + (z - q.y) * dz) / l); return Math.hypot(x - q.x - dx * t, z - q.y - dz * t) < .85 + more; }; };
+const gatePos = q => { const dx = q.x - q.at[0], dz = q.y - q.at[1], l = Math.hypot(dx, dz) || 1; return [q.at[0] + dx / l * 1, q.at[1] + dz / l * 1]; }, shoreOf = q => { const dx = q.at[0] - q.x, dz = q.at[1] - q.y, l = Math.hypot(dx, dz) || 1; return [+(q.x + dx / l * (q.r - .5)).toFixed(2), +(q.y + dz / l * (q.r - .5)).toFixed(2)]; };
+const chestAt = q => { if (q.to) return [q.x, q.y]; if (!q.r) return [q.at[0], q.at[1] - .2]; if (KIND[q.how]?.far) { const dx = q.at[0] - q.x, dz = q.at[1] - q.y, l = Math.hypot(dx, dz) || 1; return [q.x - dx / l * .3, q.y - dz / l * .3]; } return [q.x, q.y - .3]; };
+for (const map in PLACES) { const o = PLACES[map], A = AREAS[map], P0 = A.paint, L = [...(o.door || []), ...(o.two || []).filter(q => q.r)]; A.paint = function (p, ...a) {
+  const under = Array.isArray(this.air) && this.air.includes('spore'); p.clearing = L.map(ground_); p.sights = [...L.flatMap(q => [q.at, [q.x, q.y - 1]]), ...[...(o.stash || []), ...(o.two || []), ...(o.isle || []), ...(o.ledge || [])].flatMap(q => [q.at, ...(q.plates || []), ...(q.to ? [[q.x, q.y]] : [])]), ...(o.nest ? [o.nest.at] : []), ...(o.camp ? [o.camp] : []), ...(o.pick || []).map(k => [k[1], k[2]])]; P0.call(this, p, ...a); p.ways_ = {}; const cut_ = p.clearing; p.clearing = p.sights = null;
+  L.forEach((q, n) => { const inside = cut_[n], lv = p.lev[p.cell(...q.at)], [gx, gz] = gatePos(q); p.each(q.x - 6, q.y - 6, q.x + 6, q.y + 6, 2, (x, z, i) => { if (inside(x, z)) p.lev[i] = lv; }); const D = p.ways_[q.id] = []; p.each(q.x - 6, q.y - 6, q.x + 6, q.y + 6, 4, (x, z, i) => { const ux = (q.x - q.at[0]), uz = (q.y - q.at[1]), l = Math.hypot(ux, uz) || 1, t = ((x - q.at[0]) * ux + (z - q.at[1]) * uz) / l; if (inside(x, z)) { p.block[i] = 0; p.occ[i] = Math.min(p.occ[i], .3); if (t > .7 && t < 1.3) D.push(i); } else if (inside(x, z, .3) && t > 1.1) p.block[i] = 1; }); p.blob(0, q.x, q.y, q.r * .62, q.r * .5, .9); const r = rng(hash(q.x * 9, q.y * 5) * 1e9); for (let k = 0; k < 9; k++) { const g = r() * TAU, d = q.r * (.72 + r() * .3); Prop.plant(p, q.x + Math.cos(g) * d, q.y + Math.sin(g) * d * .9, (under ? ['shroomb', 'tuft2'] : ['tuft1', 'white', 'yellow', 'blue'])[Math.floor(r() * (under ? 2 : 4))], { s: .8 + r() * .4 }); } });
+  for (const q of o.isle || []) { const lv = p.lev[p.cell(...q.at)]; p.each(q.x - 3, q.y - 3, q.x + 3, q.y + 3, 2, (x, z, i) => { if (Math.hypot(x - q.x, z - q.y) < q.r + .3 + (noise2(x * 1.3, z * 1.3, p.seed) - .5) * .5) { p.wat[i] = 0; p.lev[i] = lv; } }); p.each(q.x - 3, q.y - 3, q.x + 3, q.y + 3, 4, (x, z, i) => { if (Math.hypot(x - q.x, z - q.y) < q.r + .2) { p.block[i] = 0; p.occ[i] = Math.min(p.occ[i], .3); } }); const r = rng(hash(q.x * 7, q.y * 3) * 1e9); for (let k = 0; k < 5; k++) { const g = r() * TAU; Prop.plant(p, q.x + Math.cos(g) * q.r * .85, q.y + Math.sin(g) * q.r * .8, k % 2 ? 'tuft1' : 'tuft2', { s: .8 + r() * .3 }); } }
+  for (const q of [...L, ...(o.isle || []), ...(o.ledge || [])]) { const [x, z] = chestAt(q); p.wallRound(x, z, .3, .4); } if (o.camp) p.wallRound(...o.camp, .34, .3); }; }
+function doorsNow(p) { const o = PLACES[p.id]; if (!p.ways_) return; for (const q of [...(o.door || []), ...(o.two || [])]) { const D = p.ways_[q.id]; if (!D) continue; const v = opened(p.id, q) || G.duo?.open === q.id && G.duo.map === p.id ? 0 : 1; if (q.shut !== v || p.shut?.[q.id] !== v) { (p.shut ||= {})[q.id] = v; for (const i of D) p.block[i] = v; } } }
+{ const p0 = placeOf; placeOf = id => { const p = p0(id); if (S) doorsNow(p); return p; }; const s0 = Place.prototype.sync; Place.prototype.sync = function () { doorsNow(this); return s0.call(this); }; }
+function freeNear(p, x, y) { let b = null; const o = PLACES[p.id], shut = p.ways_ ? [...(o.door || []), ...(o.two || [])].filter(q => p.shut?.[q.id]).map(ground_) : []; for (let r = .25; r < 3.2; r += .25) for (let a = 0; a < 16; a++) { const X = x + Math.cos(a / 16 * TAU) * r, Y = y + Math.sin(a / 16 * TAU) * r; if (p.free(X, Y, .28, p.y(X, Y)) && !shut.some(s => s(X, Y))) return [X, Y]; } return b; } // a saved hero who’d be inside something steps out beside it
+{ const s0 = startGame; startGame = s => { const was = S; S = s; const q = s.pos, p = placeOf(q.map); S = was; if (!p.free(q.x, q.y, .2, p.y(q.x, q.y))) { const n = freeNear(p, q.x, q.y); if (n) { q.x = n[0]; q.y = n[1]; } } return s0(s); }; }
+// ---------- pictures ----------
+const SPIC = (i, x, z, o = {}) => ({ sheet: 'spots', cw: 72, ch: 64, col: i % 8, row: i >> 3, x, y: G.place.y(x, z), z, foot: 6, ...o }), nearCam = z => Math.abs(z - Cam.z) < 19, twinkle = (x, z, c, k = .05) => { if (Math.random() < k) pop({ x: x + jit(.7), z: z + .15, y: gy(x, z) + .3 + Math.random() * .7, vy: .5, d: 1, r0: .04, r1: 0, c, glow: 1 }); };
+const PK = { b0: 16, b1: 18, b2: 20, o0: 22, o1: 24, o2: 26 }, PKC = { b0: [1, .4, .5], b1: [.5, .6, 1], b2: [1, .8, .3], o0: [1, .7, .35], o1: [.5, .85, 1], o2: [.95, .7, 1] };
+const ripe = (map, i) => { const t = S.picked?.[map]?.[i]; return t === undefined || winsNow() - t >= 4 || winsNow() < t; }, nestReady = map => { const t = S.nests?.[map]; return t === undefined ? S.flags.partner : winsNow() - t >= 6 || winsNow() < t; };
+function spotPics(p) {
+  const map = p.id, o = PLACES[map], L = [], add = (i, x, z, e) => { if (nearCam(z)) L.push(SPIC(i, x, z, e)); }, chest = (q, twin) => { const [x, z] = chestAt(q), s = opened(map, q); add((twin ? 10 : 8) + (s > 1 ? 1 : 0), x, z, { k: twin ? .9 : .78 }); if (s < 2) twinkle(x, z, [1, .85, .45]); }, fx = q => G.spfx?.id === q.id ? G.spfx.k : 0;
+  const block_ = (q, x, z) => { const K = KIND[q.how], s = opened(map, q), k = fx(q); if (!s || k) { const e = { k: 1 - k * (q.how === 'burn' ? .5 : q.how === 'push' ? 0 : .3), x: x + (q.how === 'push' ? k * 1.1 : 0) }; if (k) e.ghost = 1 - k; if (k < .97) add(K.pic, e.x, z, e); if (!s && nearCam(z)) { twinkle(x, z, K.c, .035); glowAt(x, gy(x, z) + .7, z + .1, 1.3, K.c, .13); } } else if (q.how === 'spark') add(5, x, z); else if (q.how === 'melt' && !q.r) add(7, x, z - .1); return s && !k; };
+  for (const q of o.door || []) { block_(q, ...gatePos(q)); chest(q); } for (const q of o.stash || []) { const x = q.at[0], z = q.at[1] - .25; if (block_(q, x, z)) { add(opened(map, q) > 1 ? 9 : 8, x, z + .12, { k: .72 }); if (opened(map, q) < 2) twinkle(x, z, [1, .85, .45]); } } for (const q of [...(o.isle || []), ...(o.ledge || [])]) { chest(q); add(28, q.at[0] + (q.at[0] < q.x ? -.55 : .55), q.at[1] - .1, { k: .74 }); }
+  for (const q of o.two || []) { const s = opened(map, q), D = G.duo?.id === q.id && G.duo.map === map ? G.duo : null, up = s || D?.open === q.id; if (q.r) { add(up ? 43 : 42, ...gatePos(q)); chest(q); } else { add(s > 1 ? 11 : 10, q.at[0], q.at[1], { k: .95 }); if (s === 1) twinkle(...q.at, [1, .85, .45], .12); } q.plates.forEach(([x, z], i) => { add(D?.on[i] || s ? 15 : 14, x, z, { k: .8, noShadow: 1, z: z - .5, y: G.place.y(x, z) - .16 }); if (q.how === 'signs') add(32 + i + (s || D?.want?.includes(i) ? 4 : 0), x, z - .62, { k: .8 }); }); }
+  if (o.nest) { const [x, z] = o.nest.at, r = nestReady(map); add(r ? 13 : 12, x, z - .2, { k: .86 }); if (r) twinkle(x, z, [1, .95, .8]); } (o.pick || []).forEach(([k, x, z], i) => { const r = ripe(map, i); add(PK[k] + (r ? 1 : 0), x, z - .2, { k: .8 }); if (r) twinkle(x, z, PKC[k], .03); });
+  if (o.camp) { const [x, z] = o.camp, lit = G.fireAt === map; add(lit ? 31 : 30, x, z + .1, { k: .92 }); add(29, x - 1.15, z - .35, { k: .7 }); add(29, x + 1.15, z - .35, { k: .7, flip: 1 }); if (lit) { glowAt(x, gy(x, z) + .6, z + .2, 2.2 + .12 * Math.sin(G.t * 11), [1, .55, .2], .5); if (Math.random() < .2) pop({ x: x + jit(.4), z, y: gy(x, z) + .6, vy: 1.4, d: 1.2, r0: .04, r1: .01, c: [1, .6, .2], glow: 1 }); } }
+  return L;
+}
+for (const map in PLACES) { const A = AREAS[map], e0 = A.extras; A.extras = (p, f) => [...(e0?.(p, f) || []), ...(S ? spotPics(p) : [])]; }
+// ---------- asking somebody for help ----------
+const openIt = (map, q, v) => { (S.open ||= {})[keyOf(map, q)] = v; };
+async function wantHelp(how) { // who can do it? null if nobody, or not now
+  const K = KIND[how], c = helper(how); await say('', K.look); if (!c) { const away = S.camp.find(q => skills(q).includes(how)) || S.team.find(q => skills(q).includes(how)); if (away) await say('', S.team.includes(away) ? `${nameOf(away)} could, after a rest.` : `${nameOf(away)} could do it, but it isn’t in your team just now.`); return null; }
+  return await ask('', `${nameOf(c)} looks at you, and then at it.`, [K.ask(nameOf(c)), 'Not now']) ? null : c;
+}
+const learnSkill = async () => { if (S.flags.skillknow) return; S.flags.skillknow = 1; await say('', 'Every kind of creature can do something on the road. You can see what on its page. A merged one can do what both of them could.'); };
+async function clearIt(map, q, x, z) {
+  const K = KIND[q.how], c = await wantHelp(q.how); if (!c) return; hopOff(1); const h = G.hero, f = G.fol; if (f) { f.c = c; f.hide = 0; const dx = x - h.x, dz = z - h.y, l = Math.hypot(dx, dz) || 1; f.x = h.x + dx / l * .3 + .5; f.y = h.y + dz / l * .3; f.dir = dirOf(dx, dz, 's'); h.dir = f.dir; } Sound.play('cry', c); await wait(.5); Sound.play({ burn: 'whoosh', push: 'big', see: 'chime', spark: 'big', melt: 'splash' }[q.how]); if (!calm()) Cam.shake = q.how === 'push' || q.how === 'spark' ? .5 : 0; if (q.how === 'spark') { Fx.flash = .6; tween(.4, k => Fx.flash = .6 * (1 - k)); }
+  openIt(map, q, 1); G.spfx = { id: q.id, k: .001 }; await tween(1, k => { G.spfx.k = Math.max(.001, k); for (let i = 0; i < 2; i++) pop({ x: x + jit(1.6), z: z + .2, y: gy(x, z) + Math.random() * 1.2, vy: 1 + Math.random(), d: .8, r0: .1, r1: .01, c: K.c, glow: q.how === 'push' ? 0 : 1, g: q.how === 'push' ? 3 : 0 }); }); G.spfx = null; doorsNow(G.place); Sound.play('join'); await say('', K.did(nameOf(c))); await learnSkill(); setFollower();
+}
+async function crossOver(q, to, back) { // carried over by a friend. Coming back never needs anybody, so nobody can be stuck
+  let c = null; if (back) c = helper(q.how) || S.team.find(c => c.hp > 0) || S.team[0]; else { c = await wantHelp(q.how); if (!c) return; } hopOff(1); const h = G.hero, x0 = h.x, y0 = h.y, d = Math.hypot(to[0] - x0, to[1] - y0), swim = q.how === 'swim'; if (G.fol) { G.fol.c = c || G.fol.c; G.fol.hide = 0; } G.trail = []; h.dir = dirOf(to[0] - x0, to[1] - y0, h.dir); if (G.two) G.two.hide = 1; h.cross = 1; Sound.play(swim ? 'splash' : 'whoosh'); let n = 0;
+  await tween(.5 + d * .2, k => { const e = smooth(k); h.x = lerp(x0, to[0], e); h.y = lerp(y0, to[1], e); const f = G.fol; h.lift = swim ? .28 + Math.sin(k * 14) * .05 + (k < .12 || k > .88 ? .15 : 0) : .5 + Math.sin(k * Math.PI) * 1.1; if (f) { f.x = h.x; f.y = h.y - .04; f.dir = h.dir; f.mv = 1; f.up = swim ? 0 : h.lift - .45; f.ox = 0; } if (swim && ++n % 7 === 0 && G.place.isWater(h.x, h.y)) ringsAt(h.x, h.y, 5); if (!swim && Math.random() < .5) pop({ x: h.x + jit(1), z: h.y, y: gy(h.x, h.y) + h.lift, d: .6, r0: .06, r1: .01, c: [.9, 1, .95], a: .7 }); });
+  h.lift = 0; h.cross = 0; h.x = to[0]; h.y = to[1]; if (G.fol) G.fol.up = 0; Sound.play('step'); setFollower(); placeSecond(); if (!back) await learnSkill(); save();
+}
+{ const d0 = drawHero; drawHero = q => { const s = d0(q); if (q.lift) { s.y += q.lift; s.noShadow = 1; s.z += .05; } return s; }; const b0 = beastSprite; beastSprite = (c, x, y, ...a) => { const s = b0(c, x, y, ...a); if (G.fol?.up && G.fol.c === c && G.hero.cross) s.y += G.fol.up; return s; }; }
+async function takeGift(map, q) { // what’s in the chest: finds, honeycakes, seeds, eggs, and how to make a new charm
+  openIt(map, q, 2); Sound.play('win'); for (const g of q.gift.split(' ')) { let m; if (m = g.match(/^(b|o)(\d)x(\d+)$/)) { addFind(m[1] + m[2], +m[3]); await say('', `You found ${+m[3]} ${FINDS[m[1] + m[2]].many}.`); } else if (m = g.match(/^(cake|seed)(\d)$/)) await gift(+m[2], m[1]); else if (m = g.match(/^p:(\w+)$/)) { (S.pats ||= {})[m[1]] = 1; await say('', `There’s a drawing in it. It shows how to make a charm: the ${CHARM[m[1]].name}.`); await say('', CHARM[m[1]].note + ' You can make it from your basket.'); } else if (m = g.match(/^egg:(\w+):(\d)$/)) { newEgg(m[1], +m[2], 1); await say('', 'It’s full of straw, and there’s an egg in the straw. It’s warm.'); await eggWords(); } } save();
+}
+// ---------- the things you can press ----------
+const add_ = (map, L) => { const A = AREAS[map]; A.spots = [...(A.spots || []), ...L]; }, is = (map, q, v) => () => opened(map, q) === v, GL = [1, .8, .4];
+for (const map in PLACES) { const o = PLACES[map];
+  const box_ = q => { const [x, z] = chestAt(q); add_(map, [{ x, y: z + .4, r: 1.1, verb: 'Open', in: 1, when: is(map, q, 1), talk: () => takeGift(map, q) }]); };
+  for (const q of o.door || []) { const [x, z] = gatePos(q); add_(map, [{ x: q.at[0], y: q.at[1], r: 1.25, verb: KIND[q.how].verb, when: is(map, q, 0), talk: () => clearIt(map, q, x, z) }]); box_(q); }
+  for (const q of o.stash || []) { const [x, z] = q.at; add_(map, [{ x, y: z, r: 1.2, verb: KIND[q.how].verb, when: is(map, q, 0), talk: () => clearIt(map, q, x, z - .3) }, { x, y: z, r: 1.2, verb: 'Open', when: is(map, q, 1), talk: () => takeGift(map, q) }]); }
+  for (const q of [...(o.isle || []), ...(o.ledge || [])]) { const to = q.to || shoreOf(q), [x, z] = chestAt(q); add_(map, [{ x: q.at[0], y: q.at[1], r: 1.15, verb: KIND[q.how].verb, talk: () => crossOver(q, to) }, { x: to[0], y: to[1], r: .8, verb: 'Go back', in: 1, talk: () => crossOver(q, q.at, 1) }, { x, y: z + .3, r: 1.0, verb: 'Open', in: 1, when: () => opened(map, q) < 2, talk: () => takeGift(map, q) }]); }
+  for (const q of o.two || []) { add_(map, [{ x: q.at[0], y: q.at[1] + (q.r ? 0 : .3), r: 1.3, verb: 'Look', when: is(map, q, 0), talk: () => duoLook(q) }]); if (q.r) box_(q); else add_(map, [{ x: q.at[0], y: q.at[1] + .3, r: 1.3, verb: 'Open', when: is(map, q, 1), talk: () => takeGift(map, q) }]); }
+  (o.pick || []).forEach(([k, x, z], i) => add_(map, [{ x, y: z, r: 1, verb: k[0] === 'b' ? 'Pick' : 'Dig', when: () => ripe(map, i), talk: () => gather(map, i, k, x, z) }])); if (o.nest) add_(map, [{ x: o.nest.at[0], y: o.nest.at[1], r: 1.15, verb: 'Nest', when: f => f.partner, talk: () => nestTalk(map) }]);
+  if (o.camp) add_(map, [{ x: o.camp[0], y: o.camp[1] + .6, r: 1.3, verb: 'Rest', when: f => f.partner, camp: 1, talk: () => campRest(map) }]);
+}
+async function gather(map, i, k, x, z) { ((S.picked ||= {})[map] ||= {})[i] = winsNow(); const n = 1 + (Math.random() < .55 ? 1 : 0) + (Math.random() < .15 ? 1 : 0); addFind(k, n); Sound.play(k[0] === 'b' ? 'join' : 'chime'); for (let j = 0; j < 9; j++) pop({ x: x + jit(.8), z: z + .1, y: gy(x, z) + .4, vx: jit(1.6), vy: 1.2 + Math.random(), g: 3, d: .6, r0: .07, r1: .02, c: PKC[k] }); toast(`${n} ${n > 1 ? FINDS[k].many : FINDS[k].one}`); if (!S.flags.findknow) { S.flags.findknow = 1; await say('', 'It goes in your basket. Berries and stones can be made into charms, and a creature can wear a charm in battle.'); } }
+let campRest = async map => { if (G.wild.some(w => dist(w, G.hero) < 3 && w.st8 === 'chase')) return; hopOff(1); G.fireAt = map; Sound.play('whoosh'); await tween(.8, () => {}); healAll(); Sound.play('chime'); setFollower(); await say('', ['You light the fire, and everybody sits down for a bit. That’s better.', 'The fire takes its time, and so do you. Everybody’s rested.', 'Somebody’s feet are very close to the fire. They’re not your feet. Everybody’s rested.'][Math.floor(Math.random() * 3)]); G.fireAt = null; };
+// ---------- doors that need two lanterns. Where everybody stands goes in, what’s open comes out: it’s the same for two on one screen and two on two phones ----------
+const onPlate = (P, H) => H.some(h => Math.hypot(h.x - P[0], h.y - P[1]) < .62), duoWant = (map, n) => { const r = rng(hash(map.length * 7, map.charCodeAt(0), n) * 1e9), a = Math.floor(r() * 4), b = (a + 1 + Math.floor(r() * 3)) % 4; return [a, b]; };
+function duoNow(map, q, heroes, round) { const H = heroes.filter(h => h.map === map && !h.hide && !h.cross), on = q.plates.map(P => onPlate(P, H)), two = H.length > 1; if (q.how === 'plates') return { on, done: two && on.every(Boolean) }; if (q.how === 'hold') { const inside = ground_(q), deep = H.some(h => Math.hypot(h.x - q.x, h.y - q.y) < q.r), way = H.some(h => inside(h.x, h.y) && Math.hypot(h.x - q.at[0], h.y - q.at[1]) > .3); return { on, open: on[0] || way, done: two && deep }; } const w = duoWant(map, round); return { on, want: two ? w : [], next: two && w.every(i => on[i]) }; }
+{ const w0 = worldTick; worldTick = dt => { w0(dt); const h = G.hero, o = h && PLACES[h.map]; if (!o?.two || G.mode !== 'walk') return; const q = o.two.find(q => !opened(h.map, q) && Math.hypot(q.at[0] - h.x, q.at[1] - h.y) < 13); if (!q) { G.duo = null; return; } const D = G.duo?.id === q.id && G.duo.map === h.map ? G.duo : G.duo = { id: q.id, map: h.map, round: 0, on: [] }, r = duoNow(h.map, q, G.heroes, D.round); r.on.forEach((v, i) => { if (v && !D.on[i]) Sound.play('pick'); }); D.on = r.on; D.want = r.want; const was = D.open; D.open = r.open ? q.id : null; if (was !== D.open) { Sound.play(D.open ? 'open' : 'close'); doorsNow(G.place); }
+  if (r.next) { D.round++; Sound.play('chime', D.round); if (D.round >= 3) r.done = 1; } if (r.done && canWalk()) scene(async () => { openIt(h.map, q, 1); G.duo = null; doorsNow(G.place); Sound.play('win'); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; pop({ x: q.at[0], z: q.at[1] + .3, y: gy(...q.at) + .8, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 2 + .6, d: .9, r0: .08, r1: .01, c: [1, .8, .4], glow: 1 }); } await say('', q.r ? 'Two lanterns, and one gate. It opens, and it stays open.' : 'Click. And then the other click. It took two of you.'); }); }; }
+const duoLook = q => (async () => { await say('', q.how === 'plates' ? 'There are two round stones in the ground, with a lamp cut into each one. It looks as if they both have to be stood on. At once.' : q.how === 'hold' ? 'There’s a round stone in the ground. When somebody stands on it, the gate goes up. When they get off, it comes down. So who’s going through?' : 'Four stones, with four signs. Two of the signs light up. Then it’s somebody’s job to stand on each of them.'); if (!G.two) await say('', 'It needs two lanterns. There’s a second one in Tobin’s smithy, for somebody who’s sitting next to you. It’s nothing that you need, though. It’ll wait.'); })();
+// ---------- the save remembers what’s open, what’s been picked, and who’s in the nests ----------
+{ const c0 = cleanSave; cleanSave = o => { const s = c0(o); if (!s) return s; if (o.open && typeof o.open === 'object') { s.open = {}; for (const [m, q] of [...HIDDEN, ...FORTWO]) { const v = Math.round(+o.open[keyOf(m, q)]) || 0; if (v > 0) s.open[keyOf(m, q)] = clamp(v, 1, 2); } } const num = v => clamp(Math.round(+v) || 0, 0, 1e6); if (o.picked && typeof o.picked === 'object') { s.picked = {}; for (const m in PLACES) if (o.picked[m]) (PLACES[m].pick || []).forEach((_, i) => { if (Number.isFinite(+o.picked[m][i])) (s.picked[m] ||= {})[i] = num(o.picked[m][i]); }); } if (o.nests && typeof o.nests === 'object') { s.nests = {}; for (const m in PLACES) if (Number.isFinite(+o.nests[m])) s.nests[m] = num(o.nests[m]); } return s; }; }
+JOBS.push([f => f.partner, 'Hidden places', () => 'Thorns, boulders, mist and water keep things from you. The right friend makes all the difference.', () => [HIDDEN.filter(([m, q]) => opened(m, q) > 1).length, HIDDEN.length]], [f => f.lantern, 'Two lanterns', () => 'Some gates and chests want two of you. Nothing in the story does.', () => [FORTWO.filter(([m, q]) => opened(m, q) > 1).length, FORTWO.length]]);
+
+// ---------- The basket: berries and stones from the road, the charms they make, and eggs that hatch while you walk ----------
+const ALLF = Object.keys(FINDS), addFind = (k, n) => { (S.bag ||= {})[k] = clamp((S.bag[k] || 0) + n, 0, 99); }, spare = id => S.charms?.[id] || 0, addCharm = (id, n) => { (S.charms ||= {})[id] = clamp(spare(id) + n, 0, 99); }, knowPat = id => CHARM[id].known || S.pats?.[id], canMake = id => Object.entries(CHARM[id].of).every(([k, n]) => (S.bag?.[k] || 0) >= n);
+const smallPic = (i, x, y, k = 1, o) => sprite('charms', 32, 32, i % 8, i >> 3, x, y, k, o), charmPic = (id, x, y, k) => smallPic(24 + CHARM[id].pic, x, y, k), eggPic = (sp, x, y, k, o) => smallPic(8 + Math.max(0, ['ember', 'frost', 'grove', 'storm', 'tide', 'star', 'stone', 'iron', 'venom', 'gale', 'shade'].indexOf(spOf(sp).els[0])), x, y, k, o);
+function makeCharm(id) { if (!knowPat(id) || !canMake(id)) return; for (const [k, n] of Object.entries(CHARM[id].of)) S.bag[k] -= n; addCharm(id, 1); S.flags.charmed = (S.flags.charmed || 0) + 1; Sound.play('win'); save(); }
+function wear(c, id) { if (c.ch) addCharm(c.ch, 1); delete c.ch; if (id && spare(id) > 0) { c.ch = id; addCharm(id, -1); } Sound.play('pick'); save(); }
+{ const m0 = mergeTwo; mergeTwo = (a, b) => { for (const c of [a, b]) if (c.ch) wear(c, null); return m0(a, b); }; const p0 = partTwo; partTwo = c => { if (c.ch) wear(c, null); return p0(c); }; } // a charm goes back in the basket when its wearer changes into somebody else
+// ---------- eggs: walking keeps them warm, and a won battle wakes them up a bit ----------
+const EGGFULL = 100, eggs = () => S.eggs || (S.eggs = []), newEgg = (sp, moon, gift_) => { if (eggs().length >= 6) return false; eggs().push({ sp, moon: coatOk(moon) ? moon : 0, k: 0 }); return true; };
+const eggWords = async () => { if (S.flags.eggknow) return; S.flags.eggknow = 1; await say('', 'It goes in your basket, next to the lantern. Eggs like being carried about. Walk with it, and win a battle or two, and it’ll hatch.'); };
+const nestPool = map => PLACES[map].nest.sp || [...new Set((AREAS[map].wild || []).flatMap(z => z.sp))].filter(id => SP[id] && !SP[id].elder);
+const colourOf = list => { const L = list.filter(Boolean), q = Math.random(); if (L.length > 1) return L[q < .5 ? 0 : 1]; if (L.length) return q < .5 ? L[0] : 0; return q < .02 ? 5 : q < .1 ? 1 + Math.floor(Math.random() * 4) : 0; }; // both parents’ colours always come through, one parent’s half the time
+const parents = () => [...S.team, ...S.camp].filter(c => full(c) && !spOf(c.sp).fused && !SP[c.sp].elder);
+async function nestTalk(map) {
+  if (nestReady(map)) { if (eggs().length >= 3) return say('', 'There’s an egg in the nest, but you’re carrying three already. This one can wait until you’ve got a hand free.'); const L = nestPool(map), sp = L[Math.floor(Math.random() * L.length)]; if (await ask('', 'There’s an egg in the nest, and nobody’s sitting on it. It’s getting cold.', ['Keep it warm', 'Leave it'])) return; (S.nests ||= {})[map] = winsNow(); newEgg(sp, colourOf([])); Sound.play('join'); await say('', 'You wrap it up, and it stops shivering.'); return eggWords(); }
+  const P = parents(); if (P.length < 2 || eggs().length >= 3) return say('', P.length < 2 ? 'The nest’s empty, and the straw’s still warm. Two of your friends could use it, once they’re both big enough.' : 'The nest’s empty. You’ve got three eggs to carry already.'); if (await ask('', 'The nest’s empty, and the straw’s still warm. Two of your friends could use it.', ['Choose two', 'Leave it'])) return;
+  G.pair = null; openMenu('pair', { map, a: null }); await until(1e6, () => !G.menu); const p = G.pair; G.pair = null; if (!p) return; (S.nests ||= {})[map] = winsNow(); newEgg(p[0].sp, colourOf([p[0].moon, p[1].moon])); Sound.play('chime'); await say('', `${nameOf(p[0])} and ${nameOf(p[1])} go round and round in the straw, and then they both look very pleased with themselves.`); await say('', `There’s an egg. It’s going to be a ${SP[p[0].sp].names[0]}.`); return eggWords();
+}
+MENUS.pair = () => { const m = G.menu, L = parents().filter(c => c !== m.a), f = frame(m.a ? 'And who with?' : 'Whose egg is it?', 600, 560); wrap(m.a ? 'A special colour can be passed on. If they’ve both got one, it always is.' : `The first one you choose decides what hatches.`, f.w - 8, 17).forEach((l, i) => text(l, f.x + 4, f.y + 14 + i * 21, 17, { w: 500, c: C_.dim })); const g = { ...f, y: f.y + 56, h: f.h - 56 }; scrolled(g, L.length * 78, y => L.forEach((c, i) => { const Y = y + i * 78; button('pr' + i, nameOf(c), g.x, Y, g.w, 70, () => { if (!m.a) { m.a = c; UI.scroll = 0; UI.focus = null; } else { G.pair = [m.a, c]; G.menu = null; } }, { c: EL[spOf(c.sp).els[0]].col, size: 20, icon: (a, b) => beastPic(c, a + 10, b + 30, c.st === 5 ? .42 : .54), sub: `Level ${c.lv}` }); if (c.moon) moonMark(g.x + g.w - 26, Y + 35, 8, c.moon); })); };
+function warmEggs(n) { for (const e of S?.eggs || []) e.k = Math.min(EGGFULL, e.k + n); }
+{ const l0 = lanternGlow; lanternGlow = () => { warmEggs(16); const r = l0(); if (S.team.some(c => c.ch === 'glow') && S.flags.glow < GLOW) S.flags.glow = r[1] = Math.min(GLOW, r[1] + 1); return r; }; }
+{ const b0 = battle; battle = async o => { const r = await b0(o); if ((r === 'win' || r === 'tame') && !o.match && !o.noxp && S.team.some(c => c.ch === 'two')) for (const c of S.team) if (c.hp > 0) c.hp = Math.min(1, c.hp + .2); return r; }; }
+{ const w0 = worldTick; worldTick = dt => { const h = G.hero, x = h?.x, y = h?.y, map = h?.map; w0(dt); if (!S?.eggs?.length || !canWalk() || G.hero.map !== map) return; const d = Math.hypot(G.hero.x - x, G.hero.y - y); if (d < 1) warmEggs(d / 4.5); const i = S.eggs.findIndex(e => e.k >= EGGFULL); if (i >= 0 && !G.riding && !(G.safe > 0) && !G.wild.some(w => dist(w, G.hero) < 5)) scene(() => hatchOne(i)); }; }
+async function hatchOne(i) {
+  const e = S.eggs[i]; if (!e) return; const lv = clamp(Math.round(Math.max(...S.team.map(c => c.lv)) * .6), 3, 24), c = makeMine(e.sp, lv, 0); if (e.moon) c.moon = e.moon; G.hatch = { e, c, t: 0, k: 0, out: 0 }; await say('', 'Something’s moving in your basket.'); Sound.play('tick'); await tween(2.4, k => { const q = Math.floor(k * 6); if (q !== G.hatch.q) { G.hatch.q = q; Sound.play('tick'); } G.hatch.k = k; }); Sound.play('evolve'); Fx.flash = 1; tween(.6, k => Fx.flash = 1 - k); G.hatch.out = 1; await wait(.35); Sound.play('cry', c); await wait(.5); S.eggs.splice(S.eggs.indexOf(e), 1); S.flags.hatched = (S.flags.hatched || 0) + 1; const inTeam = S.team.length < MAXTEAM; addCreature(c); await say('', `It’s a ${c.moon ? COATS[c.moon].n.toLowerCase() + ' ' : ''}${nameOf(c)}! It looks at you, and it decides that you’ll do.`); if (!inTeam) await say('', 'Your team’s full, so it’s gone to rest by the great tree.'); G.hatch = null; setFollower(); save();
+}
+{ const h0 = hud; hud = dt => { h0(dt); const H = G.hatch; if (!H) return; H.t += dt; const w = 240, h = 190, x = (uw - w) / 2, y = Math.max(20, uh * (uh < 480 ? .06 : .18)), c = H.c, g = c.moon ? COATS[c.moon].g.map(v => Math.round(v * 255)).join(',') : '255,220,140'; panel(x, y, w, h, { c1: '#5a4270', c2: '#33244a' }); const gr = U.createRadialGradient(uw / 2, y + 110, 6, uw / 2, y + 110, 88); gr.addColorStop(0, `rgba(${g},.6)`); gr.addColorStop(1, `rgba(${g},0)`); U.fillStyle = gr; U.fillRect(x + 6, y + 6, w - 12, h - 12); if (H.out) beastPic({ ...c, st: 0 }, uw / 2, y + 160, 2.4); else { const a = Math.sin(H.t * 26) * H.k * (Math.sin(H.t * 5) > -.2 ? 1 : 0); U.save(); U.translate(uw / 2, y + 162); U.rotate(a * .16); eggPic(H.e.sp, 0, 0, 4); if (H.k > .35) { U.strokeStyle = '#3a2438'; U.lineWidth = 3; U.beginPath(); U.moveTo(-26, -58); [[-14, -66], [-6, -54], [4, -68], [14, -56], [26, -64]].slice(0, Math.ceil(H.k * 5)).forEach(q => U.lineTo(...q)); U.stroke(); } U.restore(); } }; }
+// ---------- the basket page ----------
+const recipe = (id, x, y, k = .8) => { let X = x; for (const [f, n] of Object.entries(CHARM[id].of)) { const ok = (S.bag?.[f] || 0) >= n; smallPic(FINDS[f].pic, X + 11, y + 12, k); text(String(n), X + 24, y + 6, 16, { w: 800, c: ok ? C_.cream : '#f08a7a' }); X += 24 + 8 + 9 * String(n).length; } return X; };
+MENUS.bag = () => {
+  const f = frame('Basket', 680, 640), ids = Object.keys(CHARM).filter(knowPat), left = Object.keys(CHARM).length - ids.length, E = S.eggs || [], cw = Math.min(100, f.w / 6), eh = E.length ? 98 : 30, rh = 76, total = 74 + 30 + eh + 34 + ids.length * rh + 30;
+  scrolled(f, total, y => {
+    ALLF.forEach((k, i) => { const X = f.x + cw * (i + .5); smallPic(FINDS[k].pic, X - 10, y + 38, 1.15); text(String(S.bag?.[k] || 0), X + 12, y + 28, 19, { w: 800 }); text(FINDS[k].many, X, y + 56, 13, { a: 'center', w: 500, c: C_.dim, max: cw - 6 }); }); y += 74;
+    text('Eggs', f.x + 4, y + 20, 21, { title: 1, c: '#ffe3a4' }); y += 30; if (!E.length) text('None just now. Look for nests beside the road.', f.x + 6, y + 14, 16, { w: 500, c: C_.dim, max: f.w - 12 }); else E.forEach((e, i) => { const w = Math.min(110, f.w / E.length), X = f.x + w * i; notch(X + 3, y, w - 6, 88, 5); U.fillStyle = 'rgba(255,240,210,.08)'; U.fill(); eggPic(e.sp, X + w / 2, y + 64, 1.6); bar(X + 14, y + 72, w - 28, 7, e.k / EGGFULL, '#ffcf5a'); }); y += eh;
+    text('Charms', f.x + 4, y + 22, 21, { title: 1, c: '#ffe3a4' }); y += 34; ids.forEach((id, i) => { const Q = CHARM[id], Y = y + i * rh, n = spare(id), bw = 84, nar = f.w < 480; notch(f.x, Y, f.w, rh - 8, 5); U.fillStyle = n ? 'rgba(120,170,90,.22)' : 'rgba(255,240,210,.07)'; U.fill(); charmPic(id, f.x + 30, Y + 54, 1.45); text(Q.name + (n ? `  x${n}` : ''), f.x + 60, Y + 25, 18, { w: 800, max: f.w - bw * 2 - 70 }); text(Q.short, f.x + 60, Y + 44, 15, { w: 500, c: C_.dim, max: f.w - (n ? bw * 2 + 10 : bw) - 72 }); recipe(id, f.x + 58, Y + 53, .62); button('mk' + id, 'Make', f.x + f.w - bw, Y + 12, bw - 8, 44, () => makeCharm(id), { size: 17, off: !canMake(id), c: '#4d7f35' }); if (n) button('wr' + id, 'Wear', f.x + f.w - bw * 2, Y + 12, bw - 8, 44, () => sub('who', { id }), { size: 17, c: '#4f6a8c' }); });
+    if (left) text(`${left} more ${left === 1 ? 'charm' : 'charms'} to learn. The drawings are in hidden places.`, f.x + 6, y + ids.length * rh + 16, 16, { w: 500, c: C_.dim, max: f.w - 12 });
+  });
+};
+MENUS.who = () => { const id = G.menu.id, f = frame('Who wears it?', 560, 460), L = S.team; scrolled(f, L.length * 78, y => L.forEach((c, i) => { const Y = y + i * 78; button('wh' + i, nameOf(c), f.x, Y, f.w, 70, () => { wear(c, id); closeMenu(); }, { c: EL[spOf(c.sp).els[0]].col, size: 20, icon: (a, b) => beastPic(c, a + 10, b + 30, [1.1, .76, .54, .54, .38, .42][c.st]), sub: c.ch ? `Now: ${CHARM[c.ch].name}` : 'No charm yet' }); if (c.ch) charmPic(c.ch, f.x + f.w - 34, Y + 56, 1.4); })); };
+MENUS.charm = () => { const c = G.menu.c, L = Object.keys(CHARM).filter(id => spare(id) > 0), f = frame(`${nameOf(c)}’s charm`, 560, 500); let y0 = f.y; if (c.ch) { charmPic(c.ch, f.x + 26, y0 + 44, 1.5); text(CHARM[c.ch].name, f.x + 56, y0 + 20, 19, { w: 800, c: C_.gold }); text(CHARM[c.ch].short, f.x + 56, y0 + 40, 16, { w: 500, c: C_.dim, max: f.w - 190 }); button('choff', 'Take it off', f.x + f.w - 120, y0 + 2, 116, 44, () => wear(c, null), { size: 17, c: '#5a4270' }); } else text('It isn’t wearing one.', f.x + 4, y0 + 22, 18, { w: 500, c: C_.dim }); const g = { ...f, y: f.y + 58, h: f.h - 58 }; if (!L.length) { wrap('There aren’t any spare charms in your basket. Berries and stones from the road make them.', g.w - 8, 17).forEach((l, i) => text(l, g.x + 4, g.y + 20 + i * 22, 17, { w: 500, c: C_.dim })); return; } scrolled(g, L.length * 72, y => L.forEach((id, i) => { const Y = y + i * 72; button('ch' + id, CHARM[id].name + (spare(id) > 1 ? ` x${spare(id)}` : ''), g.x, Y, g.w, 64, () => wear(c, id), { size: 19, c: '#4c3a5e', icon: (a, b) => charmPic(id, a + 8, b + 20, 1.3), sub: CHARM[id].short }); })); };
+{ const c0 = cleanSave; cleanSave = o => { const s = c0(o); if (!s) return s; const bag = (v, ok, max = 99) => { const r = {}; if (v && typeof v === 'object') for (const k of Object.keys(ok)) { const n = clamp(Math.round(+v[k]) || 0, 0, max); if (n) r[k] = n; } return r; }; if (o.bag) s.bag = bag(o.bag, FINDS); if (o.charms) s.charms = bag(o.charms, CHARM); if (o.pats) s.pats = bag(o.pats, CHARM, 1); if (Array.isArray(o.eggs)) s.eggs = o.eggs.filter(e => e && typeof e === 'object' && Object.hasOwn(SP, e.sp) && !SP[e.sp].elder).slice(0, 6).map(e => ({ sp: e.sp, moon: coatOk(e.moon) ? e.moon : 0, k: clamp(+e.k || 0, 0, EGGFULL) })); return s; }; }
+JOBS.push([f => f.findknow, 'Charms', () => 'Berries and stones make charms, and a creature can wear one. Drawings of new ones are in hidden places.', () => [Object.keys(CHARM).filter(knowPat).length, Object.keys(CHARM).length]], [f => f.eggknow, 'Eggs', () => 'Nests fill up again after a few battles. Two grown friends can fill one themselves.', f => [Math.min(10, f.hatched || 0), 10]]);
 
 // ---------- One tick of everything ----------
 function tick(dt) {
