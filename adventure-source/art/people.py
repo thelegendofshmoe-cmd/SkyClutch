@@ -6,6 +6,10 @@ P = lambda **k: k
 PEOPLE = {
  'hero1': P(skin='#f0b98a', hair='#a8431f', coat='#1f7f86', trim='#f4d58a', pants='#4a3b57', boot='#6b3f2a', scarf='#e8a33a', style='spiky', cape='#175a66', lantern=1),
  'hero2': P(skin='#c98a5e', hair='#33263f', coat='#c9542f', trim='#ffe3ad', pants='#3a4a6b', boot='#4b352c', scarf='#4fa08e', style='short', hood=1, lantern=1, small=.9),
+ 'hero3': P(skin='#8a5238', hair='#221820', coat='#7a4ab0', trim='#ffd98a', pants='#3a3a5a', boot='#4a3040', scarf='#f0a03a', style='curls', cape='#55307e', lantern=1, small=.95, eye='#5a3a24'),
+ 'hero4': P(skin='#f3cba6', hair='#e6bc58', coat='#3f7f4a', trim='#fff0c8', pants='#5a4636', boot='#6a4430', scarf='#e0604a', style='braid', cape='#2f5f3a', lantern=1, small=.93, eye='#3a8a5a'),
+ 'hero5': P(skin='#dfa77e', hair='#3a2a28', coat='#35557f', trim='#e8c98a', pants='#4a4048', boot='#3a2c2a', scarf='#b8483a', style='beardy', beard='#3a2a28', cape='#26405f', lantern=1, wide=1.06),
+ 'hero6': P(skin='#c58d62', hair='#2a1c22', coat='#2f8a86', trim='#ffe6c0', pants='#4a3a5a', boot='#5a3a30', scarf='#f0a8a0', style='wrap', hoodc='#e88a86', lantern=1, small=.95, eye='#4a3424'),
  'elder': P(skin='#e9b591', hair='#e8e4ea', coat='#6b4a86', trim='#f0c96a', pants='#4a3560', boot='#3b2a35', scarf='#e8d9b8', style='bun', robe=1, staff=1),
  'smith': P(skin='#b9764f', hair='#3a2523', coat='#8a5232', trim='#e2b877', pants='#4b4a55', boot='#33272b', scarf='#d9c19a', style='bald', beard='#5a3426', apron='#c9a876', wide=1.18),
  'kid': P(skin='#f3c39b', hair='#e0a83c', coat='#d8604f', trim='#fff0c8', pants='#4a6a8a', boot='#7a4a2e', scarf='#fff0c8', style='bob', small=.78),
@@ -91,6 +95,22 @@ def hair(f, o, hy, sw):
         for x in (-1, 1): f.limb([(x * 7.2, hy + 3, 1), (x * 8, hy - 2.6, 1.6)], [2, .8], H)
         f.limb([(1, hy + 8.6, -1), (3.4, hy + 12.4, -2.4)], [2, .5], H)
         for t in np.linspace(.15, .85, 14) * np.pi * 2 + np.pi / 2: f.ball((np.cos(t) * 5.8, 20.6, np.sin(t) * 5.4), 2.2, 'coat')
+    elif st == 'curls':  # a great deal of curly hair
+        r = np.random.default_rng(5); cap(8.9, 2, -1.4)
+        for t in np.linspace(-.16, 1.16, 15) * np.pi:
+            for d in (0, 1, 2): q = 8.6 + r.random() * 1.6; f.ball((np.cos(t) * q, hy + 1.6 + np.sin(t) * (q - .6), [3.6, -1.4, -5.4][d] + r.random()), 2.7 + r.random() * .7, H)
+        for x in (-5.4, -2.6, .4, 3.4, 5.8): f.ball((x, hy + 5.4 + r.random(), 6.2), 2.2, H)
+        for x in np.linspace(-1, 1, 5): f.ball((x * 6.6, hy - 3, -6.4), 3.2, H)
+    elif st == 'beardy':
+        cap(8.7, 1.9, -1.2)
+        for x in (-5.4, -2.8, 0, 2.8, 5.2): f.limb([(x, hy + 6.8, 4.2), (x * 1.15 - 1, hy + 3.6 + abs(x) * -.1, 7.2)], [2.4, 1.2], H)
+        for x in np.linspace(-1, 1, 9): f.limb([(x * 7.4, hy - 1.6 + abs(x) * 2, 5.8 - x * x * 4), (x * 5.6, hy - 6.6 + abs(x) * 2, 6.4 - x * x * 3)], [1.9, 1.5], 'beard')
+        for x in (-1, 1): f.limb([(0, hy - 2.9, 8.1), (x * 3, hy - 3.4, 7.3)], [1, .8], 'beard'); f.limb([(x * 7.3, hy + 2, 1), (x * 7.8, hy - 2.6, 2)], [2, 1.4], H)
+    elif st == 'wrap':  # a headscarf
+        f.ball((0, hy + 1.2, -1.6), (9.4, 8.9, 8.4), 'hoodc')
+        for t in np.linspace(-.3, 1.3, 26) * np.pi: f.ball((np.cos(t) * 7.9, hy - .4 + np.sin(t) * 7.5, 4.2 + np.sin(t) * .8), 1.7, 'hoodc', bias=.06)
+        for x in np.linspace(-1, 1, 9): f.ball((x * 5.6, hy - 6.4 - (1 - x * x) * 1.6, 4 - x * x * 3), 2.3, 'hoodc')
+        f.limb([(2, hy - 7, 5), (4.6, hy - 11, 5.4), (5.4, hy - 15, 4.6)], [2.2, 2, 1.2], 'hoodc')
     elif st == 'bun':
         cap(8.8, 1.7, -1.3); f.ball((0, hy + 9.6, -4), 4.4, H); f.limb([(-6, hy + 9.6, -3), (6.4, hy + 11, -3.4)], [.6, .6], 'trim')
         for x in (-1, 1): f.limb([(0, hy + 7.4, 5), (x * 5, hy + 4.4, 6.6), (x * 7.9, hy - 1, 3.4), (x * 7.8, hy - 5, 2)], [2.2, 2, 1.9, 1], H)

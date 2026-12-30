@@ -1,7 +1,7 @@
 // ---------- The saved game: one plain object under its own key ----------
 const KEY = 'skyclutch.adventure.v1'; // the battle game's saves live under other keys and are never touched here
 let S = null; const mem = {}; const Store = { get(k) { try { return PLAT.store ? PLAT.store.getItem(k) : mem[k] ?? null; } catch { return mem[k] ?? null; } }, set(k, v) { mem[k] = v; try { PLAT.store?.setItem(k, v); return true; } catch { return false; } } };
-const LOOKS = ['hero1', 'hero2'], NAMES = ['Rowan', 'Juniper', 'Ash', 'Robin', 'Linden', 'Sorrel', 'Kit', 'Briar']; const MAXTEAM = 4;
+const LOOKS = ['hero1', 'hero2', 'hero3', 'hero4', 'hero5', 'hero6'], NAMES = ['Rowan', 'Juniper', 'Ash', 'Robin', 'Linden', 'Sorrel', 'Kit', 'Briar']; const MAXTEAM = 4;
 function makeId() { const a = new Uint8Array(16), L = 'abcdefghijklmnopqrstuvwxyz'; try { crypto.getRandomValues(a); } catch { for (let i = 0; i < 16; i++) a[i] = Math.random() * 256; } return [...a].map(v => L[v % 26]).join(''); }
 const cleanName = n => { const q = String(n || '').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 12); return q || 'Rowan'; };
 function newSave(name, body) { return { v: 1, hid: makeId(), n: 0, name: cleanName(name), look: { body: LOOKS.includes(body) ? body : LOOKS[0] }, pos: { map: 'wickhollow', x: 12, y: 33.2, dir: 's', mv: 0 }, team: [], camp: [], flags: {}, items: { cake: 3, seed: 0, ticket: 0 }, pages: [], seen: {}, fused: {}, log: [], trades: [], time: 0, opts: { q: 2, sound: 1, music: 1, hard: 1, fast: 0 } }; }
