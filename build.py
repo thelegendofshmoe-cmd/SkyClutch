@@ -40,11 +40,11 @@ if release and (adv / 'index.html').exists():
     t = re.sub(r'<!--SITE-->.*?<!--/SITE-->\n?', '', (adv / 'index.html').read_text(), flags=re.S)
     assert t.count('<head>') == 1, 'adventure/index.html needs one plain <head>'
     out['adventure/index.html'] = t.replace('<head>', '<head>\n<!--SITE-->\n' + head('../') + '\n' + UPDATE + '\n<!--/SITE-->', 1)
-    files = [f for f in json.loads((adv / 'files.json').read_text()) if f != 'index.html']; extra = ['adventure/' + f for f in files]
-    for f in files:  # ask for each file by release, so a new page never meets old pictures
+    files = [f for f in json.loads((adv / 'files.json').read_text()) if f != 'index.html']; assert all((adv / f).is_file() and '..' not in f for f in files), 'a file in files.json is missing'
+    for f in files:  # ask for each file by its contents, so a new page never meets old pictures and an unchanged file is not downloaded again
+        name = f + '?b=' + hashlib.sha256((adv / f).read_bytes()).hexdigest()[:10]; extra.append('adventure/' + name)
         p = re.compile(r'(["\'])(?:\./)?' + re.escape(f) + r'(?:\?b=\w+)?\1'); assert p.search(out['adventure/index.html']), f + ' is not named in the page'
-        out['adventure/index.html'] = p.sub(lambda m: m[1] + f + '?b=/*BUILD*/' + m[1], out['adventure/index.html'])
-    for f in extra: assert (here / f).is_file() and '..' not in f, 'missing ' + f
+        out['adventure/index.html'] = p.sub(lambda m: m[1] + name + m[1], out['adventure/index.html'])
 if MAIN == 'battle': out['index.html'] = battle('./')
 else:  # the main page is the adventure's own page, told to find its files in adventure/
     out['index.html'] = out['adventure/index.html'].replace('<head>', '<head>\n<base href="adventure/">', 1)
@@ -52,8 +52,6 @@ out['manifest.webmanifest'] = (src / 'manifest.webmanifest').read_text()
 core = ['index.html', 'battle/index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + (['adventure/index.html'] if 'adventure/index.html' in out else [])
 sw = (src / 'sw.js').read_text().replace('/*CORE*/[]', json.dumps(core)).replace('/*EXTRA*/[]', json.dumps(extra))
 seen = hashlib.sha256((''.join(out.values()) + sw).encode())
-for f in extra:
-    if f not in out: seen.update((here / f).read_bytes())
 build = seen.hexdigest()[:10]  # changes whenever anything a player gets changes
 out['sw.js'] = sw
 for f, t in out.items():

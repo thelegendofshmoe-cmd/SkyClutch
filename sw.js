@@ -1,13 +1,14 @@
 // Skyclutch service worker. build.py fills in the build name, so every release is a new one.
 // One worker looks after the whole site: the main page and each game's own page.
 // Online, the page is always asked for fresh. With no connection (or a very slow one) the saved copy opens.
-const BUILD = '334c78b043', CACHE = 'skyclutch-' + BUILD;
+const BUILD = '503f048a85', CACHE = 'skyclutch-' + BUILD;
 const CORE = ["index.html", "battle/index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "adventure/index.html"];
-const EXTRA = ["adventure/art.js", "adventure/art2.js"]; // big files, asked for as name?b=build
+const EXTRA = ["adventure/art.js?b=8a3c1af4b9", "adventure/art2.js?b=3305249fbe"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
 const pageOf = url => { let p = url.pathname.slice(new URL('./', location).pathname.length); if (!p || p.endsWith('/')) p += 'index.html'; return CORE.includes(p) ? p : 'index.html'; };
+const isExtra = url => EXTRA.some(u => new URL(u, new URL('./', location)).href === url.href);
 const put = async (key, r) => { try { if ((await r.clone().text()).includes(BUILD)) await (await caches.open(CACHE)).put(key, r); } catch {} }; // only pages of this same release
 const kept = (key, any) => caches.open(CACHE).then(k => k.match(key, { ignoreSearch: !!any }));
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll([...CORE, ...EXTRA.map(u => u + '?b=' + BUILD)].map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))).then(() => Promise.all(EXTRA.map(async u => { try { const r = await caches.match(u) || await fetch(u); if (r.ok) await c.put(u, r); } catch {} })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('skyclutch-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim(); for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ skyclutch: BUILD });
@@ -19,5 +20,5 @@ self.addEventListener('fetch', e => {
     const late = new Promise(done => setTimeout(done, 5000)).then(old).then(r => r || net);
     e.respondWith(Promise.race([net, late]).then(r => r.ok ? r : old().then(k => k || r)).catch(() => old().then(k => k || Response.error()))); return;
   }
-  e.respondWith(kept(q).then(k => k || fetch(q).catch(() => kept(q, true).then(o => o || Response.error()))));
+  e.respondWith(kept(q).then(k => k || fetch(q).then(r => { if (r.ok && isExtra(url)) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then(k => k.put(q.url, c)).catch(() => {})); } return r; }).catch(() => kept(q, true).then(o => o || Response.error()))));
 });
