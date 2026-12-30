@@ -132,7 +132,7 @@ TILES = {
  'cave': lambda: stones(12, ['#2a2140', '#362b50', '#443862', '#554874', '#6a5c88', '#8878a0'], '#1a1430', 51, ['#1f4a5a', '#2a6a74', '#3a8f8c', '#66c0a8'], sx=.85, sy=1.2, gap=1.6, warp=4, bevel=1.3, chips=90),
  'sand': lambda: sand(['#8c6b48', '#a18055', '#b39466', '#c2a678', '#cfb78c', '#e0cba6'], 71),
  'wetsand': lambda: sand(['#6f6058', '#83715f', '#97836c', '#ab967b', '#bfaa8c', '#d6c3a4'], 73),
- 'ash': lambda: dirt(['#37303a', '#473e48', '#584d56', '#6b5e65', '#817277', '#9a898b'], 75),
+ 'ash': lambda: crust(['#37303a', '#473e48', '#584d56', '#6b5e65', '#817277', '#9a898b'], 75),
  'basalt': lambda: stones(20, ['#2c232d', '#3a2e38', '#4a3b44', '#5d4a50', '#745d5f', '#907470'], '#8a2f1c', 77, sy=1.15, gap=1.8, bevel=1.2, chips=70),
  'loam': lambda: dirt(['#251d38', '#2f2645', '#3b3053', '#493c62', '#5a4a72', '#6f5e86'], 53),
  'glowmoss': lambda: grass(['#15324a', '#1a4658', '#205c66', '#2c7872', '#48987c', '#7cc490'], 55, flecks=(('#9af0d0', 60),)),
@@ -149,10 +149,13 @@ def dirt(cols, seed):
         x, y = r.integers(N, size=2); c = r.integers(1, len(cols) - 1); w = r.integers(2, 5)
         for i in range(w): put(a, y, x + i, hx(cols[min(c + 2, len(cols) - 1)])); put(a, y + 1, x + i, hx(cols[c])); put(a, y + 2, x + i, hx(cols[0]), .5)
     return a
+def crust(cols, seed):  # old ash over hot ground: it has split into plates, and here and there the split still glows
+    a = dirt(cols, seed); w = (noise(5, seed + 1) * 4, noise(5, seed + 2) * 4); i, d1, d2, dx, dy = voro(spread(9, seed), warp=w); g = d2 - d1; on = noise(12, seed + 3); k = (g < 2.6) & (on > -.35); a[k] = a[k] * .45 + hx('#1c1420') * .55
+    e = (g >= 2.6) & (g < 4.2) & (dy + dx * .5 < 0) & (on > -.35); a[e] = np.clip(a[e] * 1.22, 0, 255); h = (g < 1.5) & (on > .55); a[h] = hx('#d8541c'); h = (g < .8) & (on > .85); a[h] = hx('#ffb04a'); return a
 def furrow(cols, seed):  # ploughed rows
     a = dirt(cols, seed); y = np.arange(N)[:, None] + noise(6, seed + 4) * 1.6; k = np.sin(y / 16 * 2 * np.pi); c = [hx(x) for x in cols]; a[k < -.55] = a[k < -.55] * .45 + c[0] * .55; m = (k > .62) & (noise(1, seed + 5) > -.4); a[m] = a[m] * .5 + c[5] * .5; return a
 def sand(cols, seed):  # ripples left by the wind, and a few shells
-    y = np.arange(N)[:, None] + noise(9, seed + 6) * 5 + noise(3, seed + 7) * 1.2; v = fbm(16, seed) * .10 + .56 + np.sin(y / 128 * 2 * np.pi * 12) * .065 + noise(1, seed + 2) * .035; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
+    y = np.arange(N)[:, None] + noise(9, seed + 6) * 5 + noise(3, seed + 7) * 1.2; v = fbm(16, seed) * .10 + .56 + np.sin(y / 128 * 2 * np.pi * 12) * .085 * np.clip(.7 + noise(14, seed + 9) * .55, .1, 1.5) + noise(1, seed + 2) * .035; a = pal(np.clip(v, 0, .999), cols); r = np.random.default_rng(seed)
     for _ in range(170): x, y = r.integers(N, size=2); put(a, y, x, hx(cols[r.integers(0, 2) * 5]), .7)
     for _ in range(7): x, y = r.integers(N, size=2); c = ['#fff3e2', '#f4b8a0', '#e8d0e0'][r.integers(3)]; [put(a, y + j, x + i, hx(c) * (1 - .12 * j)) for j in range(2) for i in range(3 - j)]; put(a, y + 2, x + 1, hx(cols[0]), .6)
     return a
@@ -241,14 +244,28 @@ FLORA = {  # name: (w, h, painter)
  'willow': (44, 72, lambda: willow(44, 72, ['#1b3f3a', '#285a48', '#3a7855', '#5a9a5e', '#8fc070', '#c8e08a'], 1)), 'pad': (30, 14, lambda: pad(30, 14, 1)), 'pad2': (30, 14, lambda: pad(30, 14, 2, True)), 'cattail': (24, 48, lambda: tuft(24, 48, ['#24474a', '#34605a', '#4f7f62', '#7ba06c', '#a9c07c'], 7, 14, ['#5a3a30', '#6f4a38', '#6f4a38'], .45)),
  'tuftm': (24, 20, lambda: tuft(24, 20, ['#1f3a3c', '#2a4f48', '#356352', '#477a58', '#64955e', '#8fb56c'], 11)), 'glowcap': (26, 24, lambda: mushroom(26, 24, ['#2a5f6a', '#2f8f8a', '#5ac8a8', '#c0ffe0'], 5)),
  'red1': (56, 48, lambda: leaves(56, 48, ['#4a1f2a', '#742a2c', '#a03a2e', '#c85a34', '#e88544', '#ffbe6a'], 13, 'maple')), 'tufta': (24, 20, lambda: tuft(24, 20, ['#6a4428', '#8c5e2c', '#b07f36', '#d0a348', '#eccb6c', '#fff0a8'], 14)), 'corn': (30, 58, lambda: corn(30, 58, 1)), 'sheaf': (34, 40, lambda: ink(sheaf(34, 40, 1))), 'sunflower': (28, 50, lambda: sunflower(28, 50, 1)), 'scarecrow': (48, 64, lambda: scarecrow(48, 64)),
- 'snowpine': (56, 48, lambda: snowy(leaves(56, 48, PINE, 15, 'needle', 1.2), 15)), 'snowbush': (44, 36, lambda: ink(snowy(leaves(44, 36, PINE, 16, 'round', 1.2), 16), '#26304e')), 'tufts': (24, 20, lambda: tuft(24, 20, ['#4a6088', '#6a84ac', '#93abc8', '#bccfe2', '#dfeaf4', '#ffffff'], 17, 9)), 'icicle': (40, 22, lambda: icicles(40, 22, 1)),
+ 'snowpine': (56, 48, lambda: snowy(leaves(56, 48, PINE, 15, 'needle', 1.7), 15)), 'snowbush': (44, 36, lambda: ink(snowy(leaves(44, 36, PINE, 16, 'round', 1.2), 16), '#26304e')), 'tufts': (24, 20, lambda: tuft(24, 20, ['#4a6088', '#6a84ac', '#93abc8', '#bccfe2', '#dfeaf4', '#ffffff'], 17, 9)), 'icicle': (40, 22, lambda: icicles(40, 22, 1)),
  'crystal': (30, 40, lambda: crystal(30, 40, ['#2a4f8f', '#3f86c4', '#7fd0ee', '#e2fbff'], 1)), 'crystalp': (30, 40, lambda: crystal(30, 40, ['#5a2f8a', '#8a50c4', '#c48aee', '#f8e2ff'], 2)), 'root': (40, 60, lambda: ink(rootlet(40, 60, 1))),
  'fringea': (128, 24, lambda: fringe(['#6a4428', '#8c5e2c', '#b07f36', '#d0a348', '#eccb6c', '#fff0a8'], 2)), 'fringem': (128, 24, lambda: fringe(['#1f3a3c', '#2a4f48', '#356352', '#477a58', '#64955e', '#8fb56c'], 3)), 'fringes': (128, 24, lambda: fringe(['#8fa6cc', '#a9bedd', '#c3d5ea', '#d9e6f3', '#ebf3fa', '#ffffff'], 4)), 'fringeg': (128, 24, lambda: fringe(['#15324a', '#1a4658', '#205c66', '#2c7872', '#48987c', '#7cc490'], 5)),
+ 'marram': (30, 32, lambda: tuft(30, 32, ['#5f6b46', '#83895a', '#a8a86e', '#c9c288', '#e6dba6', '#fbf2cb'], 61, 20, ['#d9b978', '#f0dba0'], 1.3)), 'holly': (26, 26, lambda: ink(flower(26, 26, ['#4f6a72', '#6f8f92', '#97b3ae', '#c0d3c8'], ['#4858a8', '#7a8ada', '#c3ccff'], 62, 6, '#e8f0ff'))), 'shells': (22, 14, lambda: shells(22, 14, 63)), 'starfish': (15, 13, lambda: starfish(15, 13)),
+ 'cinderfern': (44, 30, lambda: ink(fern(44, 30, ['#3a2030', '#5c2a34', '#8a3a34', '#c65a30', '#ffa850'], 64, 9, 1.4), '#1c1420')), 'coals': (22, 14, lambda: coals(22, 14, 65)),
  'fringe': (128, 24, lambda: fringe(G1, 1)), 'ivy': (48, 48, lambda: ivy(48, 48, 1)),
 }
 def dotted(a, y, x, c, al=255):
     h, w = a.shape[:2]; y, x = int(y), int(x)
     if 0 <= x < w and 0 <= y < h: a[y, x, :3] = hx(c); a[y, x, 3] = al
+def shells(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]
+    for cx, cy, q, cs in ((w * .3, h * .62, 5.2, ['#b8786a', '#e8a88e', '#fbd6bf']), (w * .72, h * .74, 3.8, ['#8f86a8', '#c9bfda', '#f4eefb']), (w * .58, h * .4, 2.8, ['#b59a6a', '#e6cf9c', '#fff3d2'])):
+        dx, dy = x - cx, y - cy; t = np.arctan2(dx, -dy + q * .8); d = np.hypot(dx, dy * 1.25); m = d < q; k = np.where(np.sin(t * 13) > .2, 2, 1) - (d > q - 1.1); a[m, :3] = np.array([hx(c) for c in cs])[np.clip(k, 0, 2)][m]; a[m, 3] = 255
+    return ink(a, '#5a4438')
+def starfish(w, h):
+    a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]; dx, dy = (x - w / 2 + .5) / (w / 2 - 1), (y - h / 2 + .5) / (h / 2 - 1); t = np.arctan2(dx, -dy); d = np.hypot(dx, dy); m = d < .46 + .52 * np.clip(np.cos(t * 5), -.2, 1) ** 1; q = pal(np.clip(.75 - d * .5 + np.where(np.abs(np.sin(t * 2.5)) < .12, .2, 0), 0, .99), ['#a33a2c', '#d2603a', '#ee8a4e', '#ffc07a']); a[m, :3] = q[m]; a[m, 3] = 255; return ink(a, '#5a2a28')
+def coals(w, h, seed):
+    r = np.random.default_rng(seed); a = np.zeros((h, w, 4)); y, x = np.mgrid[:h, :w]
+    for cx, cy, q in sorted(((w * (.2 + .6 * r.random()), h * (.45 + .3 * r.random()), 2.4 + 2 * r.random()) for _ in range(6)), key=lambda c: c[1]):
+        d = np.hypot(x - cx, (y - cy) * 1.2); m = d < q; k = np.clip(((y - cy) / q + 1) * .5, 0, .99); c = pal(k, ['#6a5a62', '#4a3c46', '#7a2c20', '#e0601e', '#ffc45a']); a[m, :3] = c[m]; a[m, 3] = 255
+    return ink(a, '#1c1420')
 def willow(w, h, tones, seed):  # long hanging strings of leaves
     r = np.random.default_rng(seed); a = np.zeros((h, w, 4))
     for i in range(30):
@@ -304,8 +321,11 @@ def scarecrow(w, h):
     for dx in (-3, 3): r_(cx + dx - 1, 15, cx + dx + 1, 18, '#3a2430')
     for dx in range(-4, 5): dotted(a, 21 + (abs(dx) < 3), cx + dx, '#5a3424')
     k = np.hypot((x - cx) / 15, (y - 10) / 2.6) < 1; a[k, :3] = hx('#b98f40'); a[k, 3] = 255; k = (np.abs(x - cx) < 4 + (y) * .42) & (y < 10) & (y > 0); a[k, :3] = hx('#d1aa52'); a[k, 3] = 255; r_(cx - 7, 7, cx + 8, 9, '#9c3f2e'); return ink(a)
-def snowy(a, seed):  # snow lies on whatever faces up
-    r = np.random.default_rng(seed); h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]; v = np.clip(noise(4, seed, 64)[:h, :w] * .5 - (y / h - .42) * 3.0, -9, 9); m = (a[..., 3] > 0) & (v > .1); q = pal(np.clip(.55 + v * .2 + noise(1, seed + 1, 64)[:h, :w] * .08, 0, .99), ['#9db4d6', '#b9cde4', '#d6e4f2', '#eef5fb', '#ffffff']); a[m, :3] = q[m]; return a
+def snowy(a, seed, line=.50):  # a thick pillow of snow on whatever faces up, blue where it turns under, the green showing below it
+    h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]; n = noise(7, seed, 64)[:h, :w]; n2 = noise(3, seed + 2, 64)[:h, :w]; r = np.random.default_rng(seed); edge = h * (line + .075 * np.sin(x / w * 17 + r.random() * 6) + .05 * np.sin(x / w * 31 + r.random() * 6)) - ((x / w - .5) * 2) ** 2 * h * .12
+    solid = a[..., 3] > 0
+    for _ in range(5): solid = solid | np.roll(solid, 1, 0) & np.roll(solid, -1, 0) | np.roll(solid, 1, 1) & np.roll(solid, -1, 1)
+    d = edge - y; m = solid & (d > 0); k = np.clip(.30 + d / (h * .26) * .55 + n2 * .07 - (x / w - .5) * .28, 0, .99); q = pal(k, ['#8aa3cc', '#a9c0de', '#c8d9ec', '#e2ecf6', '#f4f9fd', '#ffffff']); a[m, :3] = q[m]; a[m, 3] = 255; return a
 def icicles(w, h, seed):
     r = np.random.default_rng(seed); a = np.zeros((h, w, 4))
     for x0 in range(2, w - 2, 4):
