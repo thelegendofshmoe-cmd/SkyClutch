@@ -1,0 +1,3 @@
+import {open} from './harness.mjs'; import fs from 'fs'; const D=new URL('./',import.meta.url).pathname;
+for(const n of [1,2,3,4]){ const raw=fs.readFileSync(D+'save'+n+'.json','utf8'), was=JSON.parse(raw); const g=open({store:{'skyclutch.save.v1':raw}}),T=g.T; await g.run(.3); await g.tap('play'); await g.run(.2);
+ const same=was.dragons.every(d=>{const e=T.S.dragons.find(x=>x.id===d.id);return e&&e.lv===d.lv&&e.sp===d.sp&&e.st===d.st&&e.xp===d.xp;}); for(const t of ['roost','book','map']){await g.tap('tab-'+t);await g.run(.3);} console.log(n,'dragons',was.dragons.length,'same',same,'team',JSON.stringify(T.S.team)===JSON.stringify(was.team),'errors',g.errors.length); }

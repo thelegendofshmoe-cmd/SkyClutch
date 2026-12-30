@@ -1,0 +1,18 @@
+// Carries a real save from the Claude page build to the web build and back, plus broken codes. node test/move_save.mjs
+import {open} from './harness.mjs'; import fs from 'fs'; import assert from 'assert'; const K='skyclutch.save.v1', load=n=>fs.readFileSync(new URL(`save${n}.json`,import.meta.url),'utf8');
+const $=(g,id)=>g.win.document.getElementById(id), strip=s=>{const {at,early,...r}=JSON.parse(s);return JSON.stringify(r);}; const clip=g=>{g.clip='';Object.defineProperty(g.win.navigator,'clipboard',{value:{writeText:async t=>{g.clip=t;}}});};
+for(const n of [1,2,3,4]) for(const [from,to] of [['claude-page.html','index.html'],['index.html','claude-page.html']]){
+  const a=open({page:from,store:{[K]:load(n)}}); clip(a); await a.run(.3); await a.tap('play'); await a.run(.2); await a.tap('gear'); await a.run(.2); await a.tap('dlg2'); $(a,'moveCopy').click(); await a.run(.1); const code=a.clip; assert(code.startsWith('SKY1.')); assert.equal(code,$(a,'moveMine').value); assert.match($(a,'moveSaid').textContent,/Copied/);
+  const before=strip(JSON.stringify(a.T.S)), b=open({page:to}); await b.run(.3); await b.tap('move'); assert.equal($(b,'moveOut').hidden,true); assert.equal($(b,'moveBack').hidden,true);
+  for(const [bad,why] of [['',/Paste your code/],['hello',/isn.t a Skyclutch/],[code.slice(0,-40),/missing/],[code.replace(/.{8}(?=\.)/,'AAAAAAAA'),/missing/]]){ $(b,'moveIn').value=bad; $(b,'moveLoad').click(); assert.match($(b,'moveNote').textContent,why); assert.equal(b.T.S,null); }
+  $(b,'moveIn').value='here you go: '+code.replace(/(.{60})/g,'$1\n')+' '; $(b,'moveLoad').click(); await b.run(.3); assert.equal(b.T.scene,'map'); assert.equal(strip(b.store()[K]),before); assert.equal(strip(JSON.stringify(b.T.S)),before); assert.equal($(b,'move'),null); await b.tap('dlg0');
+  for(const t of ['roost','book','map']){ await b.tap('tab-'+t); await b.run(.2); } assert.deepEqual([...a.errors,...b.errors],[]);
+  // loading over a game asks first, keeps the old one, and can bring it back
+  const c=open({page:to,store:{[K]:load(n%4+1)}}); const mine=strip(JSON.stringify(c.T.S)); await c.run(.3); await c.tap('move'); $(c,'moveIn').value=code; $(c,'moveLoad').click(); assert.equal(strip(JSON.stringify(c.T.S)),mine); assert.match($(c,'moveNote').textContent,/takes the place/); $(c,'moveLoad').click(); assert.equal(strip(c.store()[K]),before);
+  await c.run(.2); await c.tap('dlg0'); await c.tap('gear'); await c.run(.1); await c.tap('dlg2'); $(c,'moveBack').click(); assert.equal(strip(c.store()[K]),mine); assert.deepEqual(c.errors,[]);
+}
+// a big save: 200 dragons
+{ const s=JSON.parse(load(4)); while(s.dragons.length<200) s.dragons.push({...s.dragons[s.dragons.length%11],id:'d'+(s.next++)}); const g=open({page:'index.html',store:{[K]:JSON.stringify(s)}}); clip(g); await g.run(.2); await g.tap('move'); $(g,'moveCopy').click(); await g.run(.1); console.log('200 dragons make a code of',g.clip.length,'letters'); const b=open({}); await b.run(.2); await b.tap('move'); $(b,'moveIn').value=g.clip; $(b,'moveLoad').click(); assert.equal(b.T.S.dragons.length,200); }
+// install button: web build only
+for(const [page,want] of [['index.html',true],['claude-page.html',false]]){ const g=open({page}); await g.run(.2); assert.equal(g.has('install'),false); const e=new g.win.Event('beforeinstallprompt',{cancelable:true}); let asked=0; e.prompt=()=>asked++; g.win.dispatchEvent(e); await g.run(.1); assert.equal(g.has('install'),want); if(want){ await g.tap('install'); assert.equal(asked,1); await g.run(.1); assert.equal(g.has('install'),false); } }
+console.log('save codes and install button: all good'); process.exit(0);

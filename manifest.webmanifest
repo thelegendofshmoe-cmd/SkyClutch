@@ -1,0 +1,17 @@
+{
+  "name": "Skyclutch",
+  "short_name": "Skyclutch",
+  "description": "Hatch, tame, battle, evolve and merge dragons.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1a22",
+  "theme_color": "#2b1a22",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

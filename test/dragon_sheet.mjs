@@ -1,0 +1,7 @@
+import {createCanvas} from '@napi-rs/canvas'; import fs from 'fs';
+const D=new URL('../src/',import.meta.url).pathname;
+const src=fs.readFileSync(D+'1-art.js','utf8')+fs.readFileSync(D+'2-data.js','utf8')+';return {SP,drawDragon};';
+const {SP,drawDragon}=new Function(src)(); const [,,out,list,mode]=process.argv;
+const ids=list==='all'?SP.map(s=>s.id):list.split(','); const big=mode==='big', cw=big?430:250, ch=big?400:230;
+if(mode==='forms'||big){ const c=createCanvas(cw*3,ch*ids.length),g=c.getContext('2d'); g.fillStyle='#ead9b4';g.fillRect(0,0,c.width,c.height); ids.forEach((id,i)=>{const s=SP.find(s=>s.id===id);[0,1,2].forEach(st=>{g.save();g.translate(cw*(st+.55),ch*(i+1)-(big?22:12));const z=(big?1.55:.9)*[1.5,1.05,.74][st]*(big?1:1);g.scale(z,z);drawDragon(g,s,st,{t:1.1+st});g.restore();});}); fs.writeFileSync(out,c.toBuffer('image/png')); }
+else { const cols=6,c=createCanvas(cw*cols,ch*Math.ceil(ids.length/cols)),g=c.getContext('2d'); g.fillStyle=mode==='sil'?'#f4ecd8':'#ead9b4';g.fillRect(0,0,c.width,c.height); ids.forEach((id,i)=>{const s=SP.find(s=>s.id===id); const q=createCanvas(cw,ch),h=q.getContext('2d'); h.translate(cw*.56,ch-10); h.scale(.68,.68); drawDragon(h,s,2,{t:1.3}); if(mode==='sil'){h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-atop';h.fillStyle='#2b1a22';h.fillRect(0,0,cw,ch);} g.drawImage(q,(i%cols)*cw,Math.floor(i/cols)*ch);}); fs.writeFileSync(out,c.toBuffer('image/png')); }
