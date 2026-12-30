@@ -114,7 +114,13 @@ CHARMS = [c_(lambda b: heart(b, 'r', 11, 1.1), '#f0c8a0'),  # 0 hearty
   c_(lambda b: (line(b, [(-5, 7), (0, 9), (5, 7)], .9, 'n'), line(b, [(-5, 14), (0, 16), (5, 14)], 1.4, 'k'), line(b, [(-5, 10.5), (0, 12.5), (5, 10.5)], 1.4, 'k')), '#8a5a9a'),  # 11 book
   c_(lambda b: (b.ball(V(0, 11, 2.6), (5, 5, 1.6), 'u'), [b.ball(V(x, y, 4), (1.2, 1.2, .8), 'k') for x, y in ((-2, 13), (2, 10), (-1, 8))]), '#c8dce8'),  # 12 breath
   c_(lambda b: (heart(b, 'gl', 13.4, .7), heart(b, 'r', 9, .7)), '#3f7a6a')]  # 13 two lights
-SMALL = {**{i: (lambda b, i=i: berries(b, i)) for i in range(3)}, **{3 + i: (lambda b, i=i: lump(b, i)) for i in range(3)}, **{8 + i: (lambda b, c=c: egg(b, c)) for i, c in enumerate(EGGS)}, **{24 + i: f for i, f in enumerate(CHARMS)}}
+CALLS = [c_(lambda b: (heart(b, 'r', 11.4, 1.35), b.limb([V(-3.4, 8.6, 5), V(3.4, 14, 5)], [1.7, 1.7], 'k'), b.ball(V(0, 11.3, 6), (1, 1, .8), 'n')), '#f4d8c8'),  # mender
+  c_(lambda b: (b.limb([V(0, 11, 3), V(3.8, 17, 3)], [2.4, .4], 'r', flat=(1, 1, .4)), b.limb([V(0, 11, 3), V(-3.8, 5, 3)], [2.4, .4], 'k', flat=(1, 1, .4)), b.ball(V(0, 11, 4), (1.3, 1.3, 1), 'gl')), '#2f7a68'),  # scout
+  c_(lambda b: (b.ball(V(0, 8.4, 3), (3.8, 3.1, 1.4), 'k'), [b.ball(V(x, y, 3), (1.6, 2, 1.2), 'k') for x, y in ((-5, 11.6), (-1.9, 15), (1.9, 15), (5, 11.6))]), '#6a9a3a'),  # beast friend
+  c_(lambda b: (b.limb([V(0, 7.6, 3), V(-1.8, 11, 3), V(.6, 15, 3), V(0, 19, 3)], [4, 4, 2, .4], 'gl'), b.limb([V(0, 6.6, 4.6), V(.4, 9.6, 4.6), V(0, 12.6, 4.6)], [2, 1.7, .3], 'r')), '#7a3420'),  # kindler
+  c_(lambda b: (b.limb([V(0, 16, 3), V(0, 11.6, 3), V(0, 5, 3)], [5.2, 5, .6], 'k', flat=(1, 1, .4)), b.limb([V(0, 16.6, 5), V(0, 7.6, 5)], [1.1, .9], 'u'), b.limb([V(-3.6, 13, 5), V(3.6, 13, 5)], [1.1, 1.1], 'u')), '#3a5a8a'),  # warden
+  c_(lambda b: ([b.ball(V(np.cos(a) * 5.4, 11 + np.sin(a) * 5.4, 3), (1.7, 1.7, 1.2), 'k') for a in np.linspace(0, 5.5, 8)], b.ball(V(0, 11, 3), (4.7, 4.7, 1.4), 'k'), b.ball(V(0, 11, 4.6), (2, 2, .8), 'n')), '#a8702c')]  # tinker
+SMALL = {**{40 + i: f for i, f in enumerate(CALLS)}, **{i: (lambda b, i=i: berries(b, i)) for i in range(3)}, **{3 + i: (lambda b, i=i: lump(b, i)) for i in range(3)}, **{8 + i: (lambda b, c=c: egg(b, c)) for i, c in enumerate(EGGS)}, **{24 + i: f for i, f in enumerate(CHARMS)}}
 if __name__ == '__main__':
     n = (len(SPOTS) + 7) // 8; im = Image.new('RGBA', (W * 8, H * n))
     for i, f in enumerate(SPOTS): b = B(1, dict(t=0), 1.0); f(b); im.paste(render(b.f, b.m, W, H, yaw=0, pitch=26, foot=6), (W * (i % 8), H * (i // 8)))

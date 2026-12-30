@@ -112,3 +112,20 @@ function cleanCreature(x) { // anything in, a sound creature or null out. Everyt
 function mergeOf(uid, a, b) { const id = fuseId(a.sp, b.sp), lv = Math.max(a.lv, b.lv); return { uid, sp: id, st: 3, lv, xp: 0, hp: 1, moves: movesOf(id, 3), from: a.from, parts: [a, b], lv0: lv, ...(a.moon || b.moon ? { moon: Math.max(a.moon || 0, b.moon || 0) } : {}) }; } // the two stay whole inside
 function partOf(c) { const up = c.lv - c.lv0; return c.parts.map(p => ({ ...p, lv: Math.min(CAP, p.lv + up), hp: 1 })); } // what one learned, both learned
 const xpFor = u => Math.round((16 + u.lv * 10.5) * [1, 1.3, 1.75, 2.3, 2.6, 2.1][u.st]);
+// ---------- Callings: what each one says, and its two lantern skills. What a skill does is in rules.js. at: 1 when it's aimed at the other side ----------
+const CALL = {
+  mender: { name: 'Mender', c: '#e8808c', pic: 0, line: 'You notice who’s tired before they do.', skills: ['warm', 'again'], road: 'after a win, everybody gets some strength back.' },
+  scout: { name: 'Scout', c: '#5fc0a4', pic: 1, line: 'You look first, and then you look again.', skills: ['gap', 'watch'], road: 'your lantern leans towards hidden places.' },
+  friend: { name: 'Beast friend', c: '#a8c858', pic: 2, line: 'You talk to creatures the way you’d talk to anybody.', skills: ['calm', 'both'], road: 'eggs hatch sooner.' },
+  kindler: { name: 'Kindler', c: '#ff9a4a', pic: 3, line: 'You can always get a fire going.', skills: ['stoke', 'flash'], road: 'your friends learn a bit more from every win.' },
+  warden: { name: 'Warden', c: '#7aa0d8', pic: 4, line: 'You stand in front.', skills: ['stand', 'line'], road: 'after a fight, wild creatures leave you alone for longer.' },
+  tinker: { name: 'Tinker', c: '#c8a468', pic: 5, line: 'Your pockets are full, and all of it’s useful. Probably.', skills: ['pouch', 'bolt'], road: 'you find an extra berry or stone each time.' },
+};
+const SKILL = {
+  warm: { of: 'mender', name: 'Warm hands', cost: 3, text: 'Heals your creature, and puts out burns, poison and dizziness.' }, again: { of: 'mender', name: 'Up you get', cost: 4, text: 'A friend who’s worn out gets up again. Once in every battle.', no: 'Nobody’s worn out, or you’ve used it already.' },
+  gap: { of: 'scout', name: 'Find the gap', cost: 3, text: 'Your creature’s next attack can’t miss, can’t be blocked, and hits harder.' }, watch: { of: 'scout', name: 'Look out!', cost: 3, text: 'Your creature gets ready to dodge the next attack.' },
+  calm: { of: 'friend', name: 'Soft word', cost: 3, at: 1, text: 'The other side calms down, and hits less hard for a while. Wild ones trust you more.' }, both: { of: 'friend', name: 'All together', cost: 4, at: 1, text: 'Somebody else from your team jumps in, and hits too.', no: 'There’s nobody else who can jump in.' },
+  stoke: { of: 'kindler', name: 'Stoke the fire', cost: 3, text: 'Your creature gets three breaths back at once.' }, flash: { of: 'kindler', name: 'Bright as noon', cost: 3, at: 1, text: 'The other side can’t see well for two turns, and forgets a breath.' },
+  stand: { of: 'warden', name: 'Stand in front', cost: 3, text: 'You put up a shield of light, and it soaks up damage.' }, line: { of: 'warden', name: 'Not one step', cost: 3, text: 'Whatever happens this turn and the next, your creature can’t be worn out.' },
+  pouch: { of: 'tinker', name: 'What’s in here?', cost: 3, text: 'Something out of your pocket. It’s always good. You just don’t know what it’ll be.' }, bolt: { of: 'tinker', name: 'Loose bolt', cost: 4, at: 1, text: 'The other side loses three breaths, its shield, and some of its defence.' },
+};

@@ -39,7 +39,7 @@ const PLACES = {
       { id: 'l0', how: 'glide', x: 4.1, y: 7.9, at: [10.63, 7.38], to: [6.88, 7.38], gift: 'seed1' }
     ],
     land: [25, 36.5],
-    camp: [29.5, 35.5],
+    camp: [6.8, 31.6],
     two: [
       { id: 't0', how: 'signs', at: [3, 37.5], gift: 'egg:frillkin:2', plates: [[2.5, 39.5], [1.5, 36.5], [7, 39], [5.5, 37.5]] }
     ],
@@ -56,7 +56,7 @@ const PLACES = {
     stash: [
       { id: 's0', how: 'melt', at: [26.88, 44.88], gift: 'b2x4 cake2' }
     ],
-    camp: [36, 34],
+    camp: [35.1, 34.5],
     two: [
       { id: 't0', how: 'plates', at: [28.5, 64.5], gift: 'egg:wispkit:3', plates: [[26.5, 65.5], [30.5, 66]] }
     ],
@@ -341,5 +341,23 @@ const PLACES = {
     ],
     nest: { at: [34.38, 39.63] },
     pick: [['b1', 1.38, 23.38], ['b1', 21.88, 2.13], ['o1', 13.88, 29.38], ['b1', 34.88, 11.38]],
+  },
+  kitesend: {
+    camp: [25, 28.8],
+    land: [19, 31.4],
+    nest: { at: [30.4, 22], sp: ['kitelet', 'skimlet', 'hushowl', 'nimbud'] },
+    pick: [['b2', 8.4, 28.2], ['b1', 30, 28], ['o1', 13, 17.2]],
+  },
+  kettle: {
+    camp: [11.6, 29.6],
+    land: [18, 31.4],
+    nest: { at: [26.6, 30], sp: ['nimbud', 'glowbit', 'dribblet', 'puddlet'] },
+    pick: [['b0', 7.6, 19.6], ['b1', 24, 30.4], ['o0', 27.6, 12.6]],
+  },
+  hooks: {
+    camp: [22, 26.4],
+    land: [17, 29.2],
+    nest: { at: [25.4, 20.8], sp: ['duskmote', 'glimjel', 'gloamoth', 'winklet'] },
+    pick: [['o2', 8.4, 26.6], ['b1', 6.8, 15.4], ['o2', 26.4, 12]],
   },
 };

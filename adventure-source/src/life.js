@@ -1,14 +1,13 @@
 // ---------- Small lives and weather: birds, butterflies, bats, showers and footsteps. Only looks, never rules ----------
 const LIFE = { wickhollow: ['perch', 'flit', 'flock'], thistledown: ['perch', 'flit', 'flock'], lowmere: ['gull', 'flit'], mirewalk: ['skim'], russet: ['perch', 'flock'], longacre: ['perch', 'flock'], winterstair: ['flock'], deepstair: ['bat'], gloamdeep: ['bat'], crownstair: ['flit', 'gull'], crown: ['flit'], glasshouse: ['flit', 'skim'], windward: ['gull', 'perch', 'flit'] };
 const SHOWER = { wickhollow: 1, thistledown: 1, lowmere: 1, mirewalk: 1, russet: 1 }, FLITC = [[1, .82, .3], [.95, .95, 1], [.55, .75, 1], [1, .55, .3], [.9, .6, .95]], BIRDC = [[[.45, .32, .26], [.85, .62, .42]], [[.26, .34, .5], [.9, .55, .32]], [[.36, .36, .42], [.8, .8, .84]]];
-let wet = 0, lifeAt = null, lives = [], lifeT = 0, hiss = 0, printN = 0; const part = (x, y, z, w, h, c, a = 1, turn = 0) => quadV(partV, x, y, z, w, h, [0, 0, 1, 1], c, a, turn);
+let wet = 0, lifeAt = null, lives = [], lifeT = 0, printN = 0; const part = (x, y, z, w, h, c, a = 1, turn = 0) => quadV(partV, x, y, z, w, h, [0, 0, 1, 1], c, a, turn);
 // Showers come round on the save's own clock: about a minute and a half of rain in every nine
 let showery = () => { if (!S || !SHOWER[G.place.id] || S.flags.dawn || !S.flags.chap1 && !S.flags.vesper) return 0; const t = (S.time + 200) % 540; return t > 420 && t < 515 ? 1 : 0; };
 function weather(dt) { // called once the light of the place is set
-  const on = G.rain ?? showery(); wet += clamp(on - wet, -dt * .25, dt * .25); if (wet < .01) return; const k = wet; Light.sun = V3.mix(Light.sun, V3.mul([.62, .70, .86], Math.max(...Light.sun) * .52), k * .8); Light.sky = V3.mix(Light.sky, V3.mul([.86, .98, 1.16], Math.max(...Light.sky) * .95), k * .6); Light.fog = V3.mix(Light.fog, [.36, .42, .52], k * .35); Light.lamp += .25 * k; if (G.mode !== 'walk') return;
+  const on = G.rain ?? showery(); wet += clamp(on - wet, -dt * .25, dt * .25); if (G.mode === 'walk') Sound.ambient('rain', wet < .01 ? 0 : wet); if (wet < .01) return; const k = wet; Light.sun = V3.mix(Light.sun, V3.mul([.62, .70, .86], Math.max(...Light.sun) * .52), k * .8); Light.sky = V3.mix(Light.sky, V3.mul([.86, .98, 1.16], Math.max(...Light.sky) * .95), k * .6); Light.fog = V3.mix(Light.fog, [.36, .42, .52], k * .35); Light.lamp += .25 * k; if (G.mode !== 'walk') return;
   const X = Cam.x, Z = Cam.z, n = (R.q ? 13 : 5) * k * dt * 20, N = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), p = G.place;
   for (let i = 0; i < N; i++) pop({ x: X + jit(23) + 1, z: Z - 8 + Math.random() * 15, y: Cam.y + 7, vx: -1.3, vy: -13, d: 1.1, r0: .17, r1: .17, w: .085, h: 1.5, turn: -.1, c: [.66, .80, .98], a: .42, fade: 0, fn: b => { const g = gy(b.x, b.z); if (b.y < g) { b.t = b.d; const w = p.isWater(b.x, b.z); pop({ x: b.x, z: b.z, y: g + (w ? .02 : .05), d: w ? .55 : .28, r0: .05, r1: w ? .34 : .13, h: w ? .3 : .5, c: [.8, .92, 1], a: w ? .3 : .4 }); } } });
-  if ((hiss -= dt) < 0) { hiss = .5; Sound.play('rain', k); }
 }
 // What a boot turns up, by the ground it lands on
 const PUFF = { t_snow: [.93, .96, 1], t_dirt: [.72, .60, .46], t_field: [.55, .42, .32], t_autumn: [.80, .45, .18] };

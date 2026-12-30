@@ -44,6 +44,8 @@ PEOPLE = {
  'plume': P(skin='#9a6a4c', hair='#f0ece8', coat='#b8323a', trim='#ffd86a', pants='#f0e6d2', boot='#2a2028', scarf='#ffd86a', style='top', cape='#5a2a6a', hat='#3a2348', beard='#efe9e4'),
  'dot': P(skin='#f0c8a4', hair='#5ac0c8', coat='#f0b43a', trim='#ffffff', pants='#c8406a', boot='#5a2a4a', scarf='#c8406a', style='bob', small=.86),
  'knox': P(skin='#7a4a38', hair='#1f1820', coat='#3f7a78', trim='#ffd86a', pants='#5a3a5a', boot='#2a2028', scarf='#e8704a', style='bun', wide=1.34),
+ 'vane': P(skin='#8a5a40', hair='#e6deee', coat='#3f7f9c', trim='#ffd86a', pants='#5a4a5a', boot='#4a3430', scarf='#e0553c', style='straw', apron='#e8c890', straw='#e0b45a', small=.96),
+ 'suds': P(skin='#f0c09c', hair='#8a5a3a', coat='#dfeaf0', trim='#6aa8cc', pants='#5a7a94', boot='#7a5a44', scarf='#f2a6b0', style='sailor', beard='#a87048', hat='#6aa8cc', wide=1.3, apron='#ffffff'),
  'nan': P(skin='#c98a62', hair='#efeae6', coat='#e0a63a', trim='#fff0c8', pants='#4a5a6a', boot='#3a4450', scarf='#4a8fa8', style='brim', robe=1, hat='#c98a2c', apron='#8fb4c0'),
  'lull': P(skin='#e8d8dc', hair='#5a6a9a', coat='#4a5aa0', trim='#e8ecff', pants='#c8cce4', boot='#8a8ab0', scarf='#e8ecff', style='nightcap', robe=1, hat='#6a7ac8', eye='#6a7ac8'),
  'forge': P(skin='#7a4a38', hair='#2a1a1c', coat='#6a3a3a', trim='#f0b060', pants='#4a3a3a', boot='#2f2426', scarf='#e8823a', style='short', apron='#8a5a3a', wide=1.12),
