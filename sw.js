@@ -1,9 +1,9 @@
 // Skyclutch service worker. build.py fills in the build name, so every release is a new one.
 // One worker looks after the whole site: the main page and each game's own page.
 // Online, the page is always asked for fresh. With no connection (or a very slow one) the saved copy opens.
-const BUILD = '43d94686bb', CACHE = 'skyclutch-' + BUILD;
+const BUILD = 'a5d8d9f95a', CACHE = 'skyclutch-' + BUILD;
 const CORE = ["index.html", "battle/index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "adventure/index.html"];
-const EXTRA = ["adventure/art.js?b=7d5d2fe3cb", "adventure/art2.js?b=ee45d429df"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
+const EXTRA = ["adventure/art.js?b=adad7be4a7", "adventure/art2.js?b=ee45d429df"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
 const pageOf = url => { let p = url.pathname.slice(new URL('./', location).pathname.length); if (!p || p.endsWith('/')) p += 'index.html'; return CORE.includes(p) ? p : 'index.html'; };
 const isExtra = url => EXTRA.some(u => new URL(u, new URL('./', location)).href === url.href);
 const put = async (key, r) => { try { if ((await r.clone().text()).includes(BUILD)) await (await caches.open(CACHE)).put(key, r); } catch {} }; // only pages of this same release
