@@ -1323,7 +1323,7 @@ const Move = {
 
 // ---------- The installed app: install button and updates ----------
 // BUILD is filled in by build.py for the web version. It is empty on the Claude page, where none of this runs.
-const BUILD = 'b5dc6739a4';
+const BUILD = '7a373654f1';
 const App = {
   prompt: null, newer: false, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone,
   canInstall() { return !!BUILD && (!!this.prompt || this.ios); },
