@@ -4,6 +4,7 @@ const FAR = {
   deepstair: { tex: 't_crag', kinds: ['rock', 'cap', 'rock', 'rock'], rock: 't_crag', c: [.8, .8, .95], s: 1.5 }, gloamdeep: { tex: 't_moss', kinds: ['rock', 'cap', 'rock', 'rock', 'cap'], rock: 't_crag', s: 1.4 },
   mendery: { tex: 't_grass', kinds: ['gold', 'lush', 'pine', 'amber'], s: 1.2 }, tangle: { tex: 't_dirt', kinds: ['dead', 'pine', 'rock', 'amber'], rock: 't_rock', s: 1.2 },
   ebb: { tex: 't_sand', kinds: ['rock', 'rock', 'crystal'], rock: 't_crag', c: [.8, .85, .95], s: 1.7 }, windward: { tex: 't_grass', kinds: ['pine', 'gold', 'green'], s: 1.15 },
+  drizzle: { tex: 't_grass', kinds: ['green', 'lush', 'pine'], s: 1.2 },
   russet: null, crownstair: null,
 };
 function farHill(p, o) { const n0 = p.m.tris;

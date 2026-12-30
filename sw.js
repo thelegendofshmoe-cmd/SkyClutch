@@ -1,7 +1,7 @@
 // Skyclutch service worker. build.py fills in the build name, so every release is a new one.
 // One worker looks after the whole site: the main page and each game's own page.
 // Online, the page is always asked for fresh. With no connection (or a very slow one) the saved copy opens.
-const BUILD = '94f545692b', CACHE = 'skyclutch-' + BUILD;
+const BUILD = '4af139df54', CACHE = 'skyclutch-' + BUILD;
 const CORE = ["index.html", "battle/index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "adventure/index.html"];
 const EXTRA = ["adventure/art.js?b=327a471cb4", "adventure/art2.js?b=bc2ceedc36"]; // big files, named by their contents (art.js?b=...), so an unchanged one is kept from release to release
 const pageOf = url => { let p = url.pathname.slice(new URL('./', location).pathname.length); if (!p || p.endsWith('/')) p += 'index.html'; return CORE.includes(p) ? p : 'index.html'; };

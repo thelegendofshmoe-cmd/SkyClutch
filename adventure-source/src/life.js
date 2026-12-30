@@ -3,7 +3,7 @@ const LIFE = { wickhollow: ['perch', 'flit', 'flock'], thistledown: ['perch', 'f
 const SHOWER = { wickhollow: 1, thistledown: 1, lowmere: 1, mirewalk: 1, russet: 1 }, FLITC = [[1, .82, .3], [.95, .95, 1], [.55, .75, 1], [1, .55, .3], [.9, .6, .95]], BIRDC = [[[.45, .32, .26], [.85, .62, .42]], [[.26, .34, .5], [.9, .55, .32]], [[.36, .36, .42], [.8, .8, .84]]];
 let wet = 0, lifeAt = null, lives = [], lifeT = 0, hiss = 0, printN = 0; const part = (x, y, z, w, h, c, a = 1, turn = 0) => quadV(partV, x, y, z, w, h, [0, 0, 1, 1], c, a, turn);
 // Showers come round on the save's own clock: about a minute and a half of rain in every nine
-const showery = () => { if (!S || !SHOWER[G.place.id] || S.flags.dawn || !S.flags.chap1 && !S.flags.vesper) return 0; const t = (S.time + 200) % 540; return t > 420 && t < 515 ? 1 : 0; };
+let showery = () => { if (!S || !SHOWER[G.place.id] || S.flags.dawn || !S.flags.chap1 && !S.flags.vesper) return 0; const t = (S.time + 200) % 540; return t > 420 && t < 515 ? 1 : 0; };
 function weather(dt) { // called once the light of the place is set
   const on = G.rain ?? showery(); wet += clamp(on - wet, -dt * .25, dt * .25); if (wet < .01) return; const k = wet; Light.sun = V3.mix(Light.sun, V3.mul([.62, .70, .86], Math.max(...Light.sun) * .52), k * .8); Light.sky = V3.mix(Light.sky, V3.mul([.86, .98, 1.16], Math.max(...Light.sky) * .95), k * .6); Light.fog = V3.mix(Light.fog, [.36, .42, .52], k * .35); Light.lamp += .25 * k; if (G.mode !== 'walk') return;
   const X = Cam.x, Z = Cam.z, n = (R.q ? 13 : 5) * k * dt * 20, N = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), p = G.place;

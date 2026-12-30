@@ -3,7 +3,7 @@
 For whoever builds `adventure/`. Nothing here asks for network code now. It says how to store and run things so that two players can be added later without a rebuild. **Must** items are cheap today and costly later.
 
 ## Where things stand
-Since version 21 the adventure has a second player on the **same screen**, with a second controller or half of the keyboard. The second hero is plain data in `G.heroes`, `S.two` in the save says who it is, and `adventure-source/src/second.js` holds all of it. A friend on another phone would be one more entry in that list. Nothing is sent over a network yet.
+Since version 21 the adventure has a second player on the **same screen**, with a second controller or half of the keyboard. The second hero is plain data in `G.heroes`, `S.two` in the save says who it is, and `adventure-source/src/second.js` holds all of it. A friend on another phone would be one more entry in that list. Version 28 added friendly matches between the two players on that screen. A turn there is already two choices, one for each side, which is what a match between two phones needs. Nothing is sent over a network yet.
 
 ## What we are aiming for
 Two people, each on their own phone, enter the same private code. They see each other walk around the same town and route. They can battle each other, battle side by side, and trade creatures. It has to be safe for younger players: private codes only, no list of players or rooms, no typed chat (a few fixed phrases and emotes), nobody can lose creatures or progress in a friendly battle.
