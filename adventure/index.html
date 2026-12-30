@@ -11,7 +11,7 @@
 <script>
 addEventListener('load', () => { // offline copy, and a new version only when the game says nothing would be lost
   const sw = navigator.serviceWorker, calm = () => { try { return !window.SKY || !SKY.calm || SKY.calm(); } catch { return true; } }; if (!sw || location.protocol !== 'https:') return; let newer = false;
-  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== 'dc3f4f640c') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
+  sw.addEventListener('message', e => { const b = e.data && e.data.skyclutch; if (typeof b === 'string' && b !== '37a6c4056f') newer = true; }); setInterval(() => { if (newer && calm()) { newer = false; location.reload(); } }, 700);
   sw.register('../sw.js', { scope: '../' }).then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return r.update(); }).catch(() => {});
 });
 </script>
@@ -684,7 +684,7 @@ function talkDraw(dt) {
 function talkNext() { const q = Talk.q; if (!q || q.t < .12) return; if (!q.full) { q.t = 99; return; } if (q.p < q.pages.length - 1) { q.p++; q.t = 0; Sound.play('tick'); return; } if (q.ch) return; const r = q.res; Talk.q = null; Sound.play('tick'); r(); }
 // ---------- a short notice at the top ----------
 const Toast = { l: [] }; const toast = (s, pic) => { Toast.l.push({ s, t: 0, pic }); if (Toast.l.length > 3) Toast.l.shift(); };
-function toastDraw(dt) { let y = 14 + (UI.safeT || 0); for (const q of Toast.l) { q.t += dt; const a = clamp(Math.min(q.t * 5, (3.6 - q.t) * 3)), w = Math.min(uw - 30, widthOf(q.s, 18) + 40); if (a <= 0) continue; U.globalAlpha = a; panel((uw - w) / 2, y - (1 - a) * 12, w, 40, { a }); U.globalAlpha = a; text(q.s, uw / 2, y + 26 - (1 - a) * 12, 18, { a: 'center', max: w - 24 }); U.globalAlpha = 1; y += 50; } Toast.l = Toast.l.filter(q => q.t < 3.6); }
+function toastDraw(dt) { let y = 14 + (UI.safeT || 0) + (uw < 1000 && G.mode === 'walk' && !G.menu ? 62 : 0); for (const q of Toast.l) { q.t += dt; const a = clamp(Math.min(q.t * 5, (3.6 - q.t) * 3)), w = Math.min(uw - 30, widthOf(q.s, 18) + 40); if (a <= 0) continue; U.globalAlpha = a; panel((uw - w) / 2, y - (1 - a) * 12, w, 40, { a }); U.globalAlpha = a; text(q.s, uw / 2, y + 26 - (1 - a) * 12, 18, { a: 'center', max: w - 24 }); U.globalAlpha = 1; y += 50; } Toast.l = Toast.l.filter(q => q.t < 3.6); }
 // ---------- pointer, keys and gamepad ----------
 const In = { keys: {}, stick: null, x: 0, y: 0, act: false }; const top_ = (x, y) => { for (let i = UI.prev.length - 1; i >= 0; i--) { const h = UI.prev[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; };
 function pointerDown(x, y, id) { UI.keys = false; Sound.wake(); const h = top_(x, y); if (h) { UI.down = h.id; UI.downId = id; UI.dragY = y; UI.drag0 = UI.scroll || 0; UI.moved = 0; if (h.now) h.fn(); return; } if (G.mode === 'walk' && !Talk.q && !G.menu) In.stick = { id, x0: x, y0: y, x, y }; }
@@ -2478,6 +2478,25 @@ const waterY = (x, z) => G.place.isWater(x, z) ? Math.min(-.05, G.place.y(x, z) 
 MENUS.fish = () => { const f = frame('Fish book', 720, 620), cols = Math.max(2, Math.floor(f.w / 170)), cw = f.w / cols, ch = 136, B0 = fishBook(); scrolled(f, Math.ceil(FISH.length / cols) * ch, y => FISH.forEach((q, i) => { const X = f.x + (i % cols) * cw, Y = y + Math.floor(i / cols) * ch, got = B0[i]; notch(X + 4, Y + 4, cw - 8, ch - 8, 5); U.fillStyle = got ? '#2f5f78' : 'rgba(255,240,210,.07)'; U.fill(); if (got) { sprite('fish', 48, 40, i, 0, X + cw / 2, Y + 86, 2, {}); text(q[0], X + cw / 2, Y + 100, 17, { a: 'center', w: 800 }); text(`${got} cm`, X + cw / 2, Y + 121, 16, { a: 'center', w: 700, c: C_.gold }); } else { text('?', X + cw / 2, Y + 62, 40, { a: 'center', c: C_.dim, w: 800 }); text(q[3], X + cw / 2, Y + 112, 15, { a: 'center', w: 500, c: C_.dim }); } })); };
 for (const q of FSPOT) { const [map, x, y, d] = q, A = AREAS[map]; A.spots = [...(A.spots || []), { x, y, r: 1.35, verb: 'Fish', talk: () => goFish(q) }]; const P0 = A.paint; A.paint = function (p, ...a) { P0.call(this, p, ...a); Prop.rodpost(p, x + (d === 'e' ? .1 : d === 'w' ? -.1 : .75), y + (d === 'n' ? -.1 : -.55), d); }; }
 JOBS.push([f => f.rod, 'Gone fishing', () => fishDone() === FISH.length ? 'That’s all of them. They know you by name now.' : 'There’s a rod on a post, wherever there’s something to catch.', () => [fishDone(), FISH.length]]);
+
+// ---------- Past the far edge: a rising hill with things growing on it, so a tall screen never looks out over bare ground ----------
+const FAR = {
+  longacre: { tex: 't_snow', c: [.92, .94, 1.02], kinds: ['snowpine', 'snowpine', 'dead'], s: 1.25 }, glasshouse: { tex: 't_grass', kinds: ['pine', 'lush', 'dark', 'pine'], s: 1.25 },
+  deepstair: { tex: 't_crag', kinds: ['rock', 'cap', 'rock', 'rock'], rock: 't_crag', c: [.8, .8, .95], s: 1.5 }, gloamdeep: { tex: 't_moss', kinds: ['rock', 'cap', 'rock', 'rock', 'cap'], rock: 't_crag', s: 1.4 },
+  mendery: { tex: 't_grass', kinds: ['gold', 'lush', 'pine', 'amber'], s: 1.2 }, tangle: { tex: 't_dirt', kinds: ['dead', 'pine', 'rock', 'amber'], rock: 't_rock', s: 1.2 },
+  ebb: { tex: 't_sand', kinds: ['rock', 'rock', 'crystal'], rock: 't_crag', c: [.8, .85, .95], s: 1.7 }, windward: { tex: 't_grass', kinds: ['pine', 'gold', 'green'], s: 1.15 },
+  russet: null, crownstair: null,
+};
+function farHill(p, o) { const n0 = p.m.tris;
+  const T = (p.def.ground || []).includes(o.tex) ? o.tex : p.def.ground[0], C = o.c || [1, 1, 1], gaps = (AREAS[p.def.id].exits || []).filter(e => e.y < 1 && e.h < 4).map(e => [e.x + e.w / 2, e.w / 2 + .6]), wet = x => p.isWater(clamp(x, .3, p.w - .3), .3);
+  const y0 = x => Place.prototype.y.call(p, clamp(x, .1, p.w - .1), .15), y = (x, z) => y0(x) + (z > -1.4 ? 0 : (o.up ?? 2.2) * Math.sin(clamp((-1.4 - z) / 9) * Math.PI / 2)) * (.7 + .6 * noise2(x * .13, 3, p.seed));
+  const Z = [.02, -1.4, -3.2, -5.4, -8, -12], m = p.m; for (let x = -16; x < p.w + 16; x++) { if (wet(x) || wet(x + 1)) continue; for (let i = 0; i < Z.length - 1; i++) { const a = Z[i], b = Z[i + 1], k = 1 - i * .1; m.poly(T, [[x, y(x, a), a], [x + 1, y(x + 1, a), a], [x + 1, y(x + 1, b), b], [x, y(x, b), b]], [[x / 4, a / 4], [(x + 1) / 4, a / 4], [(x + 1) / 4, b / 4], [x / 4, b / 4]], { n: [0, .9, .44], c: C.map(v => v * k) }); } }
+  const r = rng(p.seed + 5), g = 1.9, CAPS = [[[.28, .62, .78], [.5, 1.05, 1.15]], [[.62, .34, .80], [1.05, .6, 1.2]], [[.30, .42, .82], [.55, .8, 1.25]], [[.80, .38, .58], [1.2, .65, .85]]]; p.y = y; p.light = () => ({}); try {
+    for (let j = 0; j < 4; j++) for (let x = -9 + (j % 2) * .9; x < p.w + 9; x += g) { const X = x + (r() - .5) * .8, z = -.9 - j * 1.7 - r() * .5, q = r(), n = o.kinds[Math.floor(r() * o.kinds.length)], s = o.s * (.85 + q * .35); if (wet(X) || j < 3 && gaps.some(([a, b]) => Math.abs(X - a) < b + .4)) continue;
+      if (n === 'rock') Prop.rock(p, X, z, { s: s * 1.1, tex: o.rock }); else if (n === 'cap') { const [c, g2] = CAPS[Math.floor(q * 4)]; Prop.bigcap(p, X, z, { s: s * (.55 + r() * .45), c: c.map(v => v * .82), g: g2.map(v => v * .9) }); } else if (n === 'crystal') Prop.crystal(p, X, z, { s: s * .8, purple: q > .5, solid: 0 }); else if (n === 'pine' || n === 'snowpine') Prop.pine(p, X, z, { s, snow: n === 'snowpine' }); else Prop.tree(p, X, z, { leaf: n, s, n: j < 2 ? 9 : 6 }); }
+  } finally { delete p.y; delete p.light; } p.farN = p.m.tris - n0;
+}
+for (const id in FAR) if (FAR[id]) { const A = AREAS[id], f0 = A.paint; A.paint = function (p) { f0.call(A, p); farHill(p, FAR[id]); }; }
 
 // ---------- The other lantern: a second player on the same screen, with another controller or half of the keyboard ----------
 // The second hero is plain data in G.heroes, like the first. S.two holds who it is, and goes in the save
