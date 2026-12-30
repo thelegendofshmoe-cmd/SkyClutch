@@ -1,6 +1,6 @@
 # Lanternkin
 
-A creature adventure for your phone. Carry a borrowed flame through lantern-lit towns and wild roads, befriend creatures, battle in turns, watch them evolve, and merge two of them into something new. Pixel people and creatures walk through a lit 3D world.
+A creature adventure for your phone. Carry a borrowed flame through lantern-lit towns and wild roads, befriend creatures, battle in turns, watch them evolve, and merge two of them into something new. Their skills open hidden places, nests hold eggs, and charms help in battle. Pixel people and creatures walk through a lit 3D world.
 
 ## [Play Lanternkin](https://thelegendofshmoe-cmd.github.io/SkyClutch/)
 
@@ -27,7 +27,7 @@ The code replaces the game that is already in that copy.
 
 ## Two players
 
-Two people can play on the same screen, with a second controller or by sharing a keyboard. The second lantern hangs in the smithy. Playing on two phones is planned, see `MULTIPLAYER.md`.
+Two people can play on the same screen, with a second controller or by sharing a keyboard. The second lantern hangs in the smithy. Some hidden doors open only for two heroes, and the story never needs them. Playing on two phones is planned, see `MULTIPLAYER.md`.
 
 ## For builders
 
