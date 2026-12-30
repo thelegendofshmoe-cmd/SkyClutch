@@ -6,7 +6,7 @@ A dragon collecting game for your phone. Hatch an egg, tame wild dragons, battle
 
 ## [Try the adventure](https://thelegendofshmoe-cmd.github.io/SkyClutch/adventure/)
 
-**Skyclutch: The Borrowed Flame** is an early version of a creature adventure: pixel people and creatures walking through a lit 3D world. It keeps its own save, so it never touches your dragons in the battle game.
+**Skyclutch: The Borrowed Flame** is an early version of a creature adventure: pixel people and creatures walking through a lit 3D world. It keeps its own save, so it never touches your dragons in the battle game. Two people can play it on the same screen, with a second controller or by sharing a keyboard.
 
 ## Put it on your phone
 
