@@ -27,6 +27,9 @@ PEOPLE = {
  'aldo': P(skin='#c08a6a', hair='#e8e4e0', coat='#3f6068', trim='#d8c8a0', pants='#4a4a54', boot='#33303a', scarf='#c06a4a', style='fur', beard='#e8e2da', hoodc='#a08a72', wide=1.06),
  'emmet': P(skin='#d8a078', hair='#8a4030', coat='#4a6f80', trim='#f0e2c8', pants='#4a4038', boot='#3a2f30', scarf='#d8743a', style='fur', hoodc='#c0a07a'),
  'hettie': P(skin='#7a4a34', hair='#2a1c20', coat='#c8743a', trim='#ffe8b8', pants='#5a3a34', boot='#3a2828', scarf='#f0c060', style='bun', apron='#f6ead0', robe=1, wide=1.08),
+ 'plume': P(skin='#9a6a4c', hair='#f0ece8', coat='#b8323a', trim='#ffd86a', pants='#f0e6d2', boot='#2a2028', scarf='#ffd86a', style='top', cape='#5a2a6a', hat='#3a2348', beard='#efe9e4'),
+ 'dot': P(skin='#f0c8a4', hair='#5ac0c8', coat='#f0b43a', trim='#ffffff', pants='#c8406a', boot='#5a2a4a', scarf='#c8406a', style='bob', small=.86),
+ 'knox': P(skin='#7a4a38', hair='#1f1820', coat='#3f7a78', trim='#ffd86a', pants='#5a3a5a', boot='#2a2028', scarf='#e8704a', style='bun', wide=1.34),
  'nan': P(skin='#c98a62', hair='#efeae6', coat='#e0a63a', trim='#fff0c8', pants='#4a5a6a', boot='#3a4450', scarf='#4a8fa8', style='brim', robe=1, hat='#c98a2c', apron='#8fb4c0'),
  'forge': P(skin='#7a4a38', hair='#2a1a1c', coat='#6a3a3a', trim='#f0b060', pants='#4a3a3a', boot='#2f2426', scarf='#e8823a', style='short', apron='#8a5a3a', wide=1.12),
  'basil': P(skin='#8a5a3e', hair='#dcd8d0', coat='#5f8a4a', trim='#f0dca0', pants='#6a5238', boot='#4a3428', scarf='#d86a8a', style='straw', beard='#e4e0d8', apron='#c9b07a', wide=1.04),
@@ -122,6 +125,12 @@ def hair(f, o, hy, sw):
         cap(8.7, 1.2, -1.2); f.ball((0, hy + 5, -.4), (13, 1.3, 11.6), 'hatc'); f.limb([(0, hy + 5.6, -.8), (0, hy + 9.6, -1.4), (1.6, hy + 13, -2.4)], [7.2, 5.4, 3.4], 'hatc')
         for t in np.linspace(0, 6.28, 20): f.ball((np.cos(t) * 7.3, hy + 6.4, np.sin(t) * 7.1 - .6), 1.1, 'trim')
         for x in (-1, 1): f.limb([(x * 6.6, hy + 2.6, 4), (x * 8.2, hy - 3, 3), (x * 7.4, hy - 9, 2.4)], [2.2, 2.1, .9], H)
+    elif st == 'top':  # a tall hat with a plume in it
+        for x in np.linspace(-1, 1, 9): f.limb([(x * 7.6, hy + 2, -abs(1 - x * x) * 6 - 1), (x * 7.8, hy - 4.4, -abs(1 - x * x) * 6 - 1)], [2, 1.5], H)
+        f.ball((0, hy + 5.2, -.6), (11.4, 1.3, 10.6), 'hatc'); f.limb([(0, hy + 6, -.8), (0, hy + 10, -.8), (0, hy + 14.6, -1)], [7, 6.9, 7.3], 'hatc')
+        for t in np.linspace(0, 6.28, 20): f.ball((np.cos(t) * 7.2, hy + 7, np.sin(t) * 7 - .8), 1.2, 'trim')
+        f.limb([(6.4, hy + 8, 1), (9.6, hy + 14, -1), (8.6, hy + 19, -5)], [1.4, 2.2, .5], 'coat')
+        for x in (-1, 1): f.limb([(0, hy - 3, 8.2), (x * 3.6, hy - 3.8, 7.6), (x * 6.6, hy - 1.6, 6.4)], [1.1, 1.2, .3], 'beard')
     elif st == 'fur':
         f.ball((0, hy + 1.2, -1.8), (9.6, 9.1, 8.4), 'coat'); r = np.random.default_rng(3)
         for t in np.linspace(-.24, 1.24, 24) * np.pi: f.ball((np.cos(t) * 8.8, hy - .8 + np.sin(t) * 8.4, 4.2 + np.sin(t) * .8), 1.9 + r.random() * .5, 'hoodc', bias=.08)
