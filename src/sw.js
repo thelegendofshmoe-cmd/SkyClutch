@@ -1,4 +1,4 @@
-// Skyclutch service worker. build.py fills in the build name, so every release is a new one.
+// The service worker of this site (Lanternkin, first called Skyclutch: the old name stays in saves and caches, so nothing is lost). build.py fills in the build name, so every release is a new one.
 // One worker looks after the whole site. The battle game's page is left alone unless it is on the list (CORE), so it never mixes with the app.
 // Online, the page is always asked for fresh. With no connection (or a very slow one) the saved copy opens.
 const BUILD = '/*BUILD*/', CACHE = 'skyclutch-' + BUILD;

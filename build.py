@@ -18,11 +18,12 @@ fonts = [('Grenze Gotisch', 700, 'grenze-gotisch-700'), ('Alegreya Sans', 500, '
 css = '\n'.join(f'@font-face{{font-family:"{n}";font-weight:{w}{" 900" if w == 800 else ""};font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode((src / "fonts" / (f + ".woff2")).read_bytes()).decode()}) format("woff2")}}' for n, w, f in fonts)
 parts = [src / '1-art.js', src / '2-data.js', here / 'fusion' / 'fusion.js'] + [src / n for n in ('3-paint.js', '4-game.js', '5a-moves.js', '5b-effects.js', '5-battle.js', '6a-move.js', '6b-app.js', '6-screens.js', '7-boot.js')]
 page = (src / 'page.html').read_text().replace('/*FONTS*/', css).replace('/*GAME*/', '\n'.join(p.read_text() for p in parts))
+NAME = 'Lanternkin' if MAIN == 'adventure' else 'Skyclutch'
 ABOUT = 'A creature adventure in a lantern-lit pixel world. A free game for your phone.' if MAIN == 'adventure' else 'Hatch, tame, battle, evolve and merge dragons. A free game for your phone.'
 head = lambda root: f'''<meta name="description" content="{ABOUT}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Skyclutch">
+<meta name="apple-mobile-web-app-title" content="{NAME}">
 <link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="{root}icons/icon-192.png">
 <link rel="apple-touch-icon" href="{root}icons/icon-180.png">'''
@@ -62,7 +63,7 @@ if release and (adv / 'index.html').exists():
 if MAIN == 'battle': out['index.html'] = battle('./')
 else:  # the main page is the adventure's own page, told to find its files in adventure/
     out['index.html'] = out['adventure/index.html'].replace('<head>', '<head>\n<base href="adventure/">', 1)
-out['manifest.webmanifest'] = (src / ('manifest.webmanifest' if MAIN == 'adventure' else 'manifest-battle.webmanifest')).read_text()
+out['manifest.webmanifest'] = re.sub(r'"src": "(icons/[\w-]+\.png)"', lambda m: f'"src": "{m[1]}?b={hashlib.sha256((here / m[1]).read_bytes()).hexdigest()[:10]}"', (src / ('manifest.webmanifest' if MAIN == 'adventure' else 'manifest-battle.webmanifest')).read_text())  # phones only notice a new icon when its address changes
 core = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + (['battle/index.html'] if MAIN == 'battle' else []) + (['adventure/index.html'] if 'adventure/index.html' in out else [])
 sw = (src / 'sw.js').read_text().replace('/*CORE*/[]', json.dumps(core)).replace('/*EXTRA*/[]', json.dumps(extra))
 seen = hashlib.sha256((''.join(out.values()) + sw).encode())

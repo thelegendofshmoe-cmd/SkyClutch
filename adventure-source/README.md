@@ -1,4 +1,4 @@
-# Skyclutch: The Borrowed Flame (the adventure)
+# Lanternkin: The Borrowed Flame (the adventure)
 
 A creature adventure: pixel people and creatures walking through a lit 3D world. `index.html`, `art.js` and `art2.js` are the whole game (see `files.json`). `art2.js` holds only the merged creatures, and the game starts without waiting for it.
 

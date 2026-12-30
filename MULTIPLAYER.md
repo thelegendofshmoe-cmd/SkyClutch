@@ -51,6 +51,6 @@ Taken from Emberreach, where this already runs on Firebase's free plan:
 - **Reused nearly as is:** `firebase-lite.js`, the bridge that turns Firebase into a "room" (`FireBridge.mkRoom`), sign-in without an account, private codes, removing a player when their phone drops off, sending only what changed at most five times a second, sliding a friend smoothly between updates, fixed phrases, and the two-sided trade check (both phones must agree on the exact same offer).
 - **Not reused:** the shared live enemies (`Net`), because our battles take turns, and the free-text whispers and letters.
 - **What each phone sends:** `{ v: 1, id: hid, n: name, lk: look, m: map, x, y, d: dir, mv, s: 'walk' | 'battle' | 'menu', e: [recent events] }`, under 1 KB.
-- **New for Skyclutch:** a room has fixed seats, so the database itself refuses an extra player, and codes are longer than Emberreach's.
+- **New for Lanternkin:** a room has fixed seats, so the database itself refuses an extra player, and codes are longer than Emberreach's.
 
 Order of building: see each other walk, phrases and emotes, friendly battle, trade, side by side battle.
