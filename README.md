@@ -1,6 +1,6 @@
 # Lanternkin
 
-A creature adventure for your phone. Carry a borrowed flame through lantern-lit towns and wild roads, befriend creatures, battle in turns, watch them evolve, and merge two of them into something new. Their skills open hidden places, nests hold eggs, and charms help in battle. Pixel people and creatures walk through a lit 3D world.
+A creature adventure for your phone. Carry a borrowed flame through lantern-lit towns and wild roads, befriend creatures, battle in turns, watch them evolve, and merge two of them into something new. Their skills open hidden places, nests hold eggs, and charms help in battle. Talk by the campfire, choose a calling for your hero, and in time board a ship that flies. Pixel people and creatures walk through a lit 3D world.
 
 ## [Play Lanternkin](https://thelegendofshmoe-cmd.github.io/SkyClutch/)
 
@@ -11,6 +11,8 @@ A creature adventure for your phone. Carry a borrowed flame through lantern-lit 
 **iPhone or iPad:** open the link in Safari, tap the Share button, then **Add to Home Screen**.
 
 **Computer:** open the link in Chrome or Edge and click the install icon in the address bar.
+
+The icon can take a few minutes to show up after you tap Install. Look for **Lanternkin** in your app list before you install again, or you may end up with two copies.
 
 The first open downloads about 23 MB, so use Wi-Fi. After that it also plays with no connection. It looks for the newest version each time you open it, downloads only what changed, and never updates in the middle of a battle or a talk.
 
@@ -24,6 +26,8 @@ To carry a game to another phone or another copy of Lanternkin:
 2. In the other copy, on the title screen, open **Settings**, tap **Load a save code**, paste it, and tap **Load this game**.
 
 The code replaces the game that is already in that copy.
+
+**Before you uninstall a copy,** copy a save code and keep it somewhere safe. If Android offers to clear the app's data too, leave that unticked, because that can erase your save.
 
 ## Two players
 
